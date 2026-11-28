@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b5ed7">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:; frame-src https://login.microsoftonline.com https://login.live.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https:; frame-src https://login.microsoftonline.com https://login.live.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- © 2026 Wouter Janssens. Alle rechten voorbehouden. Deze code mag niet worden gekopieerd, aangepast, gebruikt of verspreid zonder schriftelijke toestemming van de auteur. Contact: wj.apps.store@gmail.com -->
 <link rel="manifest" href="manifest.json">
@@ -212,10 +212,10 @@ html[data-th="c"] .sth{background:#f6f7f9}
 .ov3 .t3{grid-template-columns:minmax(0,1fr) 62px 96px}.ov3 .t3>div{white-space:nowrap}
 .m1 .t3,.m2 .t3{grid-template-columns:minmax(0,1fr) 62px 96px}.m1 .t3>div,.m2 .t3>div{white-space:nowrap}
 .m1 .tbl:not(.wide) .r{grid-template-columns:minmax(0,1fr) 58px 88px 76px 72px}.m1 .tbl.nv:not(.wide) .r{grid-template-columns:minmax(0,1fr) 58px 88px 76px}
+.ib.spin{display:inline-block;animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+small.old{color:var(--or)}
 </style></head><body>
 <div id="ph"></div>
-<script src="msal-browser.min.js"></script>
-<script>window.MSAL_LOCAL=!!window.msal;window.msal||document.write('<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js"><\/script>')</script>
 <script>
 /*PURE-START*/
 const parseDate=t=>{
@@ -250,11 +250,13 @@ function parseList(v){
   const iBd=find("beursduivel"),iIn=find("input"),iSe=find("sector"),iDv=find("dividend"),iD=find("aankoopdatum","datum"),iTs=h.map((x,i)=>x.includes("target")?i:-1).filter(i=>i>=0),tlab=ci=>{const t=String(v[0][ci]).replace(/optie|target|strike|price|prijs/ig," ").replace(/[-–_:]/g," ").replace(/\s+/g," ").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Target"};
   if(iS<0||iQ<0)throw new Error("Kolommen 'Symbool' en 'Aantal' niet gevonden in de eerste rij van het tabblad met aandelen");
   const m={};
-  v.slice(1).forEach(r=>{
+  const bl=[],cnt={};
+  v.slice(1).forEach((r,ri)=>{
     const mk=iM>=0?parseNum(r[iM]):0,nmx=iN>=0?String(r[iN]==null?"":r[iN]).trim():"";
     let sym=String(r[iS]==null?"":r[iS]).trim().toUpperCase();
     if(!sym&&mk>0)sym=nmx.toUpperCase();
-    if(!sym)return;
+    if(!sym){if(parseNum(r[iQ])!==0)bl.push(ri+2);return}
+    cnt[sym]=(cnt[sym]||0)+1;
     const dn=iW>=0?String(r[iW]==null?"":r[iW]).trim():"";
     let q=parseNum(r[iQ]);if(mk>0&&q<=0)q=1;const o=m[sym]||(m[sym]={sym,qty:0,paid:0,bq:0});if(dn)o.disp=dn;iTs.forEach(ci=>{const tg=parseNum(r[ci]);if(tg>0)(o.tg=o.tg||{})[ci]=tg});
     if(mk>0){o.man=mk;o.mname=nmx||sym;o.mcur=(iC>=0&&String(r[iC]||"").trim()?String(r[iC]).trim().toUpperCase():"EUR")}
@@ -263,7 +265,11 @@ function parseList(v){
     if(isOpt)o.opt=true;
     if(q>0||(q<0&&isOpt))(o.parts=o.parts||[]).push({input:(iIn>=0?String(r[iIn]==null?"":r[iIn]).trim():"")||(sym==="CASH"?"Cash":""),sector:iSe>=0?String(r[iSe]==null?"":r[iSe]).trim():"",date:iD>=0?parseDate(r[iD]):"",qty:q,paid:pd,div:iDv>=0?parseNum(r[iDv]):0});
   });
-  return Object.values(m).filter(o=>o.qty>0||(o.opt&&o.qty<0)).map(o=>({sym:o.sym,qty:o.qty,paid:o.paid,buy:o.qty&&o.bq?o.bq/o.qty:0,parts:o.parts||[],opt:!!o.opt,bd:o.bd||"",tgts:iTs.filter(ci=>o.tg&&o.tg[ci]).map(ci=>({l:tlab(ci),v:o.tg[ci]})),disp:o.disp||"",man:o.man||0,mname:o.mname||"",mcur:o.mcur||"EUR",hasIn:iIn>=0,hasSe:iSe>=0,hasDv:iDv>=0}));
+  const res=Object.values(m).filter(o=>o.qty>0||(o.opt&&o.qty<0)).map(o=>({sym:o.sym,qty:o.qty,paid:o.paid,buy:o.qty&&o.bq?o.bq/o.qty:0,parts:o.parts||[],opt:!!o.opt,bd:o.bd||"",tgts:iTs.filter(ci=>o.tg&&o.tg[ci]).map(ci=>({l:tlab(ci),v:o.tg[ci]})),disp:o.disp||"",man:o.man||0,mname:o.mname||"",mcur:o.mcur||"EUR",hasIn:iIn>=0,hasSe:iSe>=0,hasDv:iDv>=0}));
+  const wr=[],du=Object.keys(cnt).filter(k=>cnt[k]>1);
+  du.slice(0,4).forEach(k=>wr.push(k+" staat "+cnt[k]+"× in je Excel (samengeteld)"));if(du.length>4)wr.push("… en "+(du.length-4)+" andere dubbele symbolen");
+  if(bl.length)wr.push("rij "+bl.slice(0,5).join(", ")+(bl.length>5?" …":"")+" heeft geen ticker en is overgeslagen");
+  res.warns=wr;return res;
 }
 function fmtT(raw,kind){
   const s=String(raw==null?"":raw).trim();
@@ -324,7 +330,7 @@ function targetCharts(P){
 
 const TF=()=>innerWidth>=900?"Wouter's aandelen- en optiesscreener":"Wouter's screener";
 const CLIENT_ID="2b2a7bff-3f04-4eee-9e5f-57138ea6d683";
-const SCOPES=["Files.Read","User.Read"];
+const SCOPES=["Files.ReadWrite.AppFolder","User.Read"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={rate:60,proxy:"",pos:[],file:null,tgt:null,showVal:true,collapsed:{},hist:{},lock:null,fails:0,until:0};
@@ -335,11 +341,21 @@ function keepOpen(){try{const t=+sessionStorage.getItem("aandAct");return !!(S.l
 const U={scr:S.lock&&!keepOpen()?"lock":(S.proxy&&S.file&&S.file.sheet?"app":"settings"),tab:0,view:0,sc:-1,dm:"a",gm:"e",per:1,wp:1,code:[],step:0,tmp:"",msg:"",ps:null,syMsg:"",stMsg:"",cfgMsg:"",ip:1,vm:"s",sall:false};
 let IXD={};
 let UQ={},VXD,Q={},FXQ={},HIST={},busy=false,fxMiss=false,account=null,hiddenAt=0;
-const app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/consumers",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+let app=null;
+const LIBS={};
+function loadScript(src){return LIBS[src]||(LIBS[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>{delete LIBS[src];rej(new Error("Het bestand "+src+" staat niet naast index.html. Zet het in je GitHub-map."))};document.head.appendChild(s)}))}
+async function needMsal(){
+  if(app)return app;
+  await loadScript("msal-browser.min.js");
+  if(!window.msal)throw new Error("msal-browser.min.js is geen geldig bestand");
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/consumers",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  return app;
+}
+function msalForget(){try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^msal\.|login\.windows\.net|login\.microsoftonline\.com/i.test(k)||k.includes(CLIENT_ID)).forEach(k=>st.removeItem(k)))}catch(e){}account=null}
 function clearStale(){try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/interaction\.status|\.request\.|request\.params|request\.state|\.nonce\./i.test(k)).forEach(k=>st.removeItem(k)))}catch(e){}}
 async function doLogin(){
   clearStale();U.cfgMsg="Doorsturen naar Microsoft…";U.syMsg="Doorsturen naar Microsoft…";render();
-  try{await app.loginRedirect({scopes:SCOPES})}
+  try{await needMsal();await app.loginRedirect({scopes:SCOPES})}
   catch(e){clearStale();U.cfgMsg="Inloggen mislukt: "+(e.errorMessage||e.message||e);U.syMsg=U.cfgMsg;render()}
 }
 
@@ -355,41 +371,92 @@ const eur=n=>"€ "+nm(n,0);
 const sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
 const hhmm=()=>new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"});
 
-/* ---------- OneDrive ---------- */
-async function token(interactive){
-  try{return (await app.acquireTokenSilent({scopes:SCOPES,account})).accessToken}
-  catch(e){if(interactive)await app.acquireTokenRedirect({scopes:SCOPES});throw new Error("Opnieuw inloggen nodig (ga naar Instellingen)")}
-}
-async function g(url,interactive){
-  const r=await fetch("https://graph.microsoft.com/v1.0"+url,{headers:{Authorization:"Bearer "+await token(interactive)}});
-  if(!r.ok){
-    const t=await r.text();
-    if(t.includes("PasswordProtected"))throw new Error("Het Excel-bestand is met een wachtwoord beveiligd. Gebruik een bestand zonder wachtwoord.");
-    throw new Error("OneDrive "+r.status+": "+t.slice(0,120));
-  }
-  return r.json();
-}
-async function syncExcel(interactive){
-  if(!S.file||!S.file.sheet){U.syMsg="Kies eerst een bestand en tabbladen bij Instellingen.";draw();return false}
-  if(!account){if(interactive){await doLogin();return false}U.syMsg="Log eerst in bij Instellingen.";draw();return false}
-  U.syMsg="Lijst ophalen…";draw();
-  const base=`/me/drive/items/${S.file.id}/workbook/worksheets/`;
-  let msg="";
-  try{
-    const d=await g(base+encodeURIComponent(S.file.sheet)+"/usedRange?$select=values",interactive);
-    S.pos=parseList(d.values);save();msg=S.pos.length+" aandelen";
-  }catch(e){U.syMsg=e.message;draw();return false}
-  if(S.file.tsheet){
+/* ---------- Excel van dit toestel ---------- */
+const XM=["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel.sheet.macroEnabled.12"];
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("aandelen",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const x=d.transaction("kv","readwrite");x.objectStore("kv").put(v,k);x.oncomplete=res;x.onerror=()=>rej(x.error)})}catch(e){}}
+function pickInput(){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=".xlsx,.xlsm,"+XM.join(",");i.style.display="none";document.body.appendChild(i);let done=false;const fin=f=>{if(done)return;done=true;i.remove();res(f)};i.addEventListener("change",()=>fin(i.files&&i.files[0]||null));i.addEventListener("cancel",()=>fin(null));i.click()})}
+async function getFile(forcePick){
+  if(window.showOpenFilePicker){
+    if(!forcePick){
+      const h=await idbGet("h");
+      if(h){try{let p=await h.queryPermission({mode:"read"});if(p!=="granted")p=await h.requestPermission({mode:"read"});if(p==="granted")return await h.getFile()}catch(e){}}
+    }
     try{
-      const t=await g(base+encodeURIComponent(S.file.tsheet)+"/usedRange?$select=text",interactive);
-      S.tgt=parseTarget(t.text);save();msg+=" en targets"+(S.tgt.warn?" ("+S.tgt.warn+")":"");
-    }catch(e){msg+=" · targets: "+e.message}
+      const [h]=await showOpenFilePicker({multiple:false,types:[{description:"Excel",accept:{[XM[0]]:[".xlsx",".xlsm"]}}]});
+      await idbSet("h",h);return await h.getFile();
+    }catch(e){if(e&&e.name==="AbortError")return null;throw e}
   }
-  U.syMsg=msg+" uit Excel, "+hhmm();draw();return true;
+  return pickInput();
+}
+let WBBUF=null,xbusy=false;
+function fmtCell(c){
+  const v=c.v,z=String(c.z||"General");
+  if(typeof v!=="number")return c.w!=null?String(c.w):String(v==null?"":v);
+  const sec=z.split(";")[0],dm=/\.(0+)/.exec(sec),dec=dm?dm[1].length:0;
+  const nf=(x,d,g)=>x.toLocaleString("nl-BE",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:g});
+  if(sec.includes("%"))return nf(v*100,dec,false)+"%";
+  if(/€|EUR/i.test(sec))return (v<0?"-":"")+"€ "+nf(Math.abs(v),dec,true);
+  if(/y{2,4}|d{1,2}[-\/.]m|m{1,2}[-\/.]d/i.test(sec.replace(/"[^"]*"/g,""))&&v>20000&&v<80000)return parseDate(v).split("-").reverse().join("/");
+  if(z==="General"){const s=String(parseFloat(v.toPrecision(12)));return /e/i.test(s)?s:s.replace(".",",")}
+  return nf(v,dec,/,/.test(sec));
+}
+function sheetRows(ws,txt){
+  if(!ws||!ws["!ref"])return [];
+  const r=XLSX.utils.decode_range(ws["!ref"]),er=Math.min(r.e.r,4999),ec=Math.min(r.e.c,59),out=[];
+  for(let R=0;R<=er;R++){
+    const row=[];
+    for(let C=0;C<=ec;C++){
+      const c=ws[XLSX.utils.encode_cell({r:R,c:C})];
+      row.push(!c?"":c.t==="e"?(txt?String(c.w||"#VALUE!"):""):txt?fmtCell(c):(c.t==="n"||c.t==="s")?c.v:c.t==="b"?(c.v?1:0):c.v==null?"":String(c.v));
+    }
+    out.push(row);
+  }
+  while(out.length&&out[out.length-1].every(x=>x===""))out.pop();
+  return out;
+}
+function applyBook(pre){
+  try{
+    const sh=[S.file.sheet].concat(S.file.tsheet?[S.file.tsheet]:[]);
+    const wb=XLSX.read(WBBUF,{type:"array",sheets:sh});
+    const pos=parseList(sheetRows(wb.Sheets[S.file.sheet],false));
+    let msg=pos.length+" aandelen";
+    S.pos=pos;
+    if(S.file.tsheet){try{S.tgt=parseTarget(sheetRows(wb.Sheets[S.file.tsheet],true));msg+=" en targets"+(S.tgt.warn?" ("+S.tgt.warn+")":"")}catch(e){msg+=" · targets: "+e.message}}
+    else S.tgt=null;
+    S.lt=Date.now();S.lw=pos.warns||[];save();
+    const m=(pre||"")+msg+" uit Excel, "+hhmm();U.syMsg=m;draw();
+    setTimeout(()=>{if(U.syMsg===m){U.syMsg="";draw()}},8000);
+    return true;
+  }catch(e){U.syMsg=e.message||"Lezen mislukt";draw();return false}
+}
+async function loadExcel(forcePick){
+  if(xbusy)return false;
+  xbusy=true;
+  try{
+    U.syMsg="Bestand kiezen…";draw();
+    let f;try{f=await getFile(forcePick)}catch(e){U.syMsg="Bestand openen mislukt: "+(e.message||e);draw();return false}
+    if(!f){U.syMsg="";draw();return false}
+    if(f.size>3e7){U.syMsg="Het bestand is te groot (meer dan 30 MB)";draw();return false}
+    U.syMsg="Bestand lezen…";draw();
+    try{await loadScript("xlsx.full.min.js")}catch(e){U.syMsg=e.message;draw();return false}
+    if(!window.XLSX){U.syMsg="xlsx.full.min.js is geen geldig bestand";draw();return false}
+    let names;
+    try{WBBUF=await f.arrayBuffer();names=XLSX.read(WBBUF,{type:"array",bookSheets:true}).SheetNames||[]}
+    catch(e){WBBUF=null;U.syMsg="Dit bestand kon niet gelezen worden. Is het een Excel-bestand (.xlsx) zonder wachtwoord?";draw();return false}
+    S.file=Object.assign({sheet:"",tsheet:""},S.file||{});delete S.file.id;
+    S.file.name=f.name;S.file.names=names;
+    let pre="";
+    if(S.file.tsheet&&!names.includes(S.file.tsheet)){S.file.tsheet="";pre="Het tabblad met targets staat niet in dit bestand. "}
+    if(!names.includes(S.file.sheet)){S.file.sheet="";save();pSheets("aandelen",true);return false}
+    save();
+    return applyBook(pre);
+  }finally{xbusy=false}
 }
 
 /* ---------- Koersen ---------- */
-const pfetch=p=>fetch(S.proxy.replace(/\/+$/,"")+p,{headers:S.pkey?{"X-Key":S.pkey}:{}});
+const pfetch=p=>{const ac=new AbortController();setTimeout(()=>ac.abort(),20000);return fetch(S.proxy.replace(/\/+$/,"")+p,{headers:S.pkey?{"X-Key":S.pkey}:{},signal:ac.signal})};
 const bxl=t=>{const q=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Brussels",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(t)),g=k=>(q.find(x=>x.type===k)||{}).value;return{wd:g("weekday"),m:(+g("hour")%24)*60+ +g("minute")}};
 const bdClosed=t=>{const x=bxl(t);return x.wd==="Sat"||x.wd==="Sun"||x.m<540||x.m>=1055};
 const bdFresh=(c,now)=>bdClosed(now)?!!c.cl&&now-c.t<108e5:now-c.t<9e5;
@@ -434,11 +501,11 @@ async function yq(sym,range){
   const cr=m.currentTradingPeriod&&m.currentTradingPeriod.regular,reg=cr&&cr.start&&cr.end?[cr.start,cr.end]:null;
   return{c:m.regularMarketPrice,prev,tr,reg,cur:m.currency,name:m.shortName||m.longName||sym,closes:bars.map(b=>b[1])};
 }
-const WSC=["Files.Read","Files.ReadWrite.AppFolder","User.Read"],HFILE="aandelen-screener-waardeverloop.json",todayS=()=>new Date().toLocaleDateString("sv-SE");
+const WSC=SCOPES,isTest=()=>/test/i.test((S.file&&S.file.sheet)||""),HFILE="aandelen-screener-waardeverloop.json",todayS=()=>new Date().toLocaleDateString("sv-SE");
 function recordHist(){
   const its=items().filter(i=>{if(!i.p.opt)return true;const o=optInfo(i.k);return !(o&&daysLeft(o)<0)});
   if(!its.length||its.some(i=>i.v==null))return;
-  if(S.real&&(!S.file||S.file.id!==S.real.id||S.file.sheet!==S.real.sheet))return;
+  if(isTest())return;
   const day=todayS();S.hts=S.hts||{};if(S.hstart&&day<S.hstart)return;
   S.hist[day]=Math.round(sum(its,i=>i.v));S.hts[day]=Date.now();save();
 }
@@ -474,16 +541,17 @@ async function histSync(force,interactive){
   if(!force&&Date.now()-hLast<3e5)return;
   hBusy=true;
   try{
+    const ac=new AbortController();setTimeout(()=>ac.abort(),20000);
     const H={Authorization:"Bearer "+await htok(interactive)},url="https://graph.microsoft.com/v1.0/me/drive/special/approot:/"+HFILE+":/content";
-    let rem=null;const r=await fetch(url,{headers:H});
+    let rem=null;const r=await fetch(url,{headers:H,signal:ac.signal});
     if(r.status!==404){if(!r.ok)throw new Error("OneDrive "+r.status);rem=hClean(await r.json())}
     const out=hMerge(rem);
     if(!rem||JSON.stringify(hCanon(rem))!==JSON.stringify(out)){
-      const w=await fetch(url,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify(out)});
+      const w=await fetch(url,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify(out),signal:ac.signal});
       if(!w.ok)throw new Error("Schrijven naar OneDrive mislukt ("+w.status+")");
     }
     S.hsync=Date.now();U.hMsg="";save();hLast=Date.now();
-  }catch(e){U.hMsg=e.message||"Synchroniseren mislukt"}
+  }catch(e){U.hMsg=e&&e.name==="AbortError"?"Synchroniseren duurde te lang":(e.message||"Synchroniseren mislukt")}
   hBusy=false;draw();
 }
 function histReset(){S.hist={};S.hts={};S.hstart=todayS();save();recordHist();histSync(true)}
@@ -507,12 +575,13 @@ async function preq(sym,base){
   if(typeof m.fulldayPrice==="number"&&m.fulldayPrice>0&&typeof fc==="number"&&isFinite(fc)&&fc>-100&&fc<1000&&fc!==-999999)return{p:m.fulldayPrice,pct:fc,t:null};
   return null;
 }
-async function refresh(){
+async function refresh(manual){
   if(busy||U.scr==="lock"||U.scr==="setup")return;
   if(U.tab===0&&U.view===2)loadVix();
   if(!S.proxy){U.stMsg="Vul eerst het adres van je koersen-doorgever in bij Instellingen.";draw();return}
   if(!S.pos.length){draw();return}
   busy=true;U.stMsg="Bijwerken…";draw();
+  try{
   await Promise.all(S.pos.map(async p=>{if(p.bd){try{Q[p.sym]=await bdq(p);HIST[p.sym+"|5d"]=[]}catch(e){Q[p.sym]={err:e.message||"Geen verbinding"}}return}if(p.man>0){Q[p.sym]={c:p.man,prev:p.man,cur:p.mcur||"EUR",name:p.mname||p.sym,tr:false,closes:[],man:true};HIST[p.sym+"|5d"]=[];return}try{const x=await yq(p.sym);Q[p.sym]=x;HIST[p.sym+"|5d"]=x.closes}catch(e){Q[p.sym]={err:e.message||"Geen verbinding"}}}));
   const pre=usPre();
   await Promise.all(S.pos.map(async p=>{const q=Q[p.sym];if(!q)return;delete q.pre;if(!pre||p.man||p.opt||q.err||q.cur!=="USD"||q.tr!==false)return;try{const x=await preq(p.sym,q.c);if(x)q.pre=x}catch(e){}}));
@@ -522,8 +591,12 @@ async function refresh(){
     for(const t of tries){try{const x=await yq(t);UQ[r]=x.c;if(!S.un[r]){S.un[r]=x.name;save()}return}catch(e){}}}));
   const curs=[...new Set(S.pos.map(p=>Q[p.sym]).filter(q=>q&&q.cur&&q.cur!=="EUR").map(q=>q.cur))];
   await Promise.all(curs.map(async c=>{try{const x=await yq("EUR"+c+"=X");FXQ[c]={now:x.c,prev:x.prev}}catch(e){}}));
-  busy=false;U.stMsg="Koersen bijgewerkt om "+hhmm();
-  recordHist();histSync(false);draw();
+  U.stMsg="Koersen bijgewerkt om "+hhmm();
+  recordHist();histSync(false);
+  if(manual){const bad=S.pos.filter(p=>Q[p.sym]&&Q[p.sym].err).length;toastMsg("Bijgewerkt om "+hhmm()+(bad?" · "+bad+" mislukt":""))}
+  }catch(e){U.stMsg="Bijwerken mislukt: "+(e&&e.message||e);if(manual)toastMsg("Bijwerken mislukt")}
+  finally{busy=false}
+  draw();
 }
 const VB=[{k:"14–17",t:"rustige markt",c:"#1baf7a",lo:0,hi:18,l:["Lage volatiliteit","Indices bewegen traag","Dipjes worden snel opgekocht","Opties zijn goedkoop","Vaak gunstig voor growth & momentum"]},
 {k:"19–20",t:"historisch gemiddelde",c:"#4f8ef7",lo:18,hi:21,l:["Gezonde volatiliteit","Markt reageert normaal op nieuws","Korte correcties van 1–3% zijn standaard","Dit is ongeveer het lange-termijngemiddelde","Geen paniek, wel alert blijven"]},
@@ -623,7 +696,6 @@ function idxH(){
   return chips+`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portefeuille tegenover indices, start is 100">${y100}${lines}</svg><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);"><span>${fd(ks[0])}</span><span>start = 100 · in euro</span><span>${fd(ks[ks.length-1])}</span></div>${rows}<div class="m" style="font-size:11.5px;margin-top:6px;">Stortingen of opnames in je portefeuille zijn niet verwerkt. De MSCI World wordt gevolgd via een ETF.</div>`;
 }
 async function startUp(){
-  if(account&&S.file&&S.file.sheet)await syncExcel(false);
   await refresh();
   if(U.tab===0&&U.view===1){loadHist();loadIdx()}
   if(U.tab===0&&U.view===2)loadVix();
@@ -656,7 +728,7 @@ function items(){
     return it;
   });
 }
-const VER="2.10.3 · 27 nov 2026";
+const VER="2.11.0 · 28 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -775,7 +847,7 @@ function portOverH(){
   const top=`<div class="sec" style="margin-top:6px;"><span>Dagwinnaars en -verliezers per valuta</span></div>${top3H(gs)}`;let h="";
   h+=`<div class="big"><div class="lbl">Winst/verlies vandaag (in euro en %)</div><div style="display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 40px;"><div class="x ${cl(tb.sd)}">${A.length?es(tb.sd,2):"–"}</div>${tb.ok.some(i=>i.tr)?`<div class="x ${cl(tb.sd)}">${pc(tb.sv-tb.sd?tb.sd/(tb.sv-tb.sd)*100:0)}</div>`:""}</div>${tb.ok.some(i=>i.tr)?`<div class="lbl">Koers ${es(tb.sk,2)} · Valuta ${es(tb.sf,2)}</div>`:""}${S.showVal&&tb.sv?`<div class="lbl">Waarde portefeuille: ${eur(tb.sv)}</div>`:""}${tb.nt?`<div class="lbl">${tb.nt} ${tb.nt===1?"aandeel":"aandelen"} zonder handel vandaag niet meegeteld</div>`:""}${tb.hasG&&tb.cost?`<div class="lbl">Sinds aankoop: ${es(tb.stt,0)} (${sg(tb.stt/tb.cost*100,1)}%)</div>`:""}${fxMiss?'<div class="warn">Wisselkoers ontbreekt bij sommige aandelen</div>':""}</div>`;
   h+=top;
-  if(LM()<1)h+=`<div style="margin:0 2px 8px;"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button> <small>${esc(U.syMsg)}</small></div>`;
+  if(LM()<1)h+=`<div style="margin:0 2px 8px;"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button> ${listInfoH()}</div>`;
   h+=`<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label>`;
   if(WD()&&A.length)return `<div class="ov3${oi.length?"":" o2"}"><div>${h}<div class="foot">${esc(U.stMsg)} · tik op een valuta om in of uit te klappen</div></div><div>${tableH(gs,ta,oi,tn,"s")}</div>${oi.length?`<div>${tableH(gs,ta,oi,tn,"o")}</div>`:""}</div>`;
   h+=A.length?tableH(gs,ta,oi,tn):'<div class="m" style="padding:12px 2px;">Nog geen aandelen. Kies bij Instellingen je Excel-bestand en tik op "Lijst bijwerken uit Excel".</div>';
@@ -910,6 +982,13 @@ function tgtGrafH(){
 
 /* ---------- schermen ---------- */
 const cs=c=>c==="USD"?"$":c==="EUR"?"€":c==="CAD"?"C$":(c?c+" ":"");
+function fmtLt(ts){const d=new Date(ts),td=new Date().toLocaleDateString("sv-SE")===d.toLocaleDateString("sv-SE");return (td?"":d.getDate()+" "+MON[d.getMonth()]+", ")+d.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})}
+function listInfoH(){
+  const w=(S.lw||[]).join(" · "),old=!S.lt||Date.now()-S.lt>=864e5;
+  const a=U.syMsg||(S.lt?"Lijst van "+fmtLt(S.lt):"Laad de lijst uit Excel (leeftijd onbekend)");
+  return `<small class="${U.syMsg?"":old?"old":""}">${esc(a)}</small>`+(w?` <small class="old">⚠ ${esc(w)}</small>`:"");
+}
+function testBanner(){return isTest()?`<div class="m" style="font-size:12px;margin:0 2px 8px;color:var(--or)">🧪 Testtabblad actief, dagtotaal wordt niet bewaard</div>`:""}
 function optBanner(){
   const l=S.pos.filter(p=>p.opt).map(p=>{const o=optInfo(p.sym);return o?{p,o,d:daysLeft(o)}:null}).filter(x=>x&&x.d>=0&&x.d<=30).sort((a,b)=>a.d-b.d);
   if(!l.length)return "";
@@ -1151,8 +1230,8 @@ function appH(){
   if(U.tab===2){const ok={s:av.se,i:av.inp,w:true};if(!ok[U.vm])U.vm="w";if(!av.se&&!av.inp)U.vm="w"}
   const t=U.tab===0,v=U.tab===2,o=U.tab===3;
   const TT=LM()>=1,nar=LM()===2&&!(U.tab===0&&U.view===0)?" nar":"",vx=U.tab===0&&U.view===2?" vix":U.tab===0&&U.view===1?" gr":"";
-  const tb=`<div class="tabs${TT?" tt":""}"><div data-a="tab" data-v="0" class="${t?"on":""}"><b>📈</b>Aandelen</div>${av.o?`<div data-a="tab" data-v="3" class="${o?"on":""}"><b>📜</b>Opties</div>`:""}${av.v?`<div data-a="tab" data-v="2" class="${v?"on":""}"><b>🥧</b>Verdeling</div>`:""}${av.t?`<div data-a="tab" data-v="1" class="${U.tab===1?"on":""}"><b>🎯</b>Target</div>`:""}${TT?`<span class="tbr"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button><small>${esc(U.syMsg)}</small><label><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></span>`:""}</div>`;
-  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
+  const tb=`<div class="tabs${TT?" tt":""}"><div data-a="tab" data-v="0" class="${t?"on":""}"><b>📈</b>Aandelen</div>${av.o?`<div data-a="tab" data-v="3" class="${o?"on":""}"><b>📜</b>Opties</div>`:""}${av.v?`<div data-a="tab" data-v="2" class="${v?"on":""}"><b>🥧</b>Verdeling</div>`:""}${av.t?`<div data-a="tab" data-v="1" class="${U.tab===1?"on":""}"><b>🎯</b>Target</div>`:""}${TT?`<span class="tbr"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button>${listInfoH()}<label><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></span>`:""}</div>`;
+  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
   h+=v?verdH():o?optH():t?(U.view===0?portOverH():U.view===2?vixH():portGrafH()):(U.view===0?tgtOverH():tgtGrafH());
   return h+`</div>${TT?"":tb}`+(U.tlz?tlzH():"");
 }
@@ -1261,37 +1340,35 @@ function settingsH(){
   const f=S.file,lk=S.lock;
   return `<div class="hd"><span class="ib" data-a="back" aria-label="Terug">←</span><div class="t">Instellingen</div></div><div class="body">`+
   `<div class="sec" style="margin-top:4px;">Koersen</div><div class="m" style="font-size:12px;margin-bottom:6px;">Adres van je eigen koersen-doorgever (Cloudflare Worker)</div><input type="url" id="proxy" placeholder="https://…workers.dev" value="${esc(S.proxy)}" style="width:100%"><div class="m" style="font-size:12px;margin:8px 0 6px;">Toegangssleutel (alleen invullen als je Worker er een vraagt)</div><input type="password" id="pkey" autocomplete="off" placeholder="sleutel" value="${esc(S.pkey||"")}" style="width:100%"><div style="margin-top:8px;"><button class="sm" data-a="sp">Opslaan</button> <small>${esc(U.cfgMsg)}</small></div>`+
-  `<div class="sec">Excel in OneDrive</div>`+
-  `<div class="stg"><div>Microsoft-account<br><span class="lbl">${account?esc(account.username||"Ingelogd"):"Niet ingelogd"}</span></div>${account?"":'<button class="sm" data-a="login">Inloggen</button>'}</div>`+
-  `<div class="stg"><div>Bestand<br><span class="lbl">${f?esc(f.name):"Nog niet gekozen"}</span></div><button class="sm" data-a="pf">Kies</button></div>`+
-  `<div class="stg"><div>Tabblad met aandelen<br><span class="lbl">${f&&f.sheet?esc(f.sheet):"Nog niet gekozen"}</span></div><button class="sm" data-a="pts"${f?"":" disabled"}>Kies</button></div>`+
-  `<div class="stg"><div>Tabblad met targets<br><span class="lbl">${f&&f.tsheet?esc(f.tsheet):"Geen"}</span></div><button class="sm" data-a="ptt"${f?"":" disabled"}>Kies</button></div>`+
+  `<div class="sec">Excel (van dit toestel)</div>`+
+  `<div class="stg"><div>Bestand<br><span class="lbl">${f&&f.name?esc(f.name):"Nog niet gekozen"}${S.lt?" · lijst van "+esc(fmtLt(S.lt)):""}</span></div><button class="sm" data-a="pf">${f&&f.name?"Ander bestand":"Kies"}</button></div>`+
+  `<div class="stg"><div>Tabblad met aandelen<br><span class="lbl">${f&&f.sheet?esc(f.sheet):"Nog niet gekozen"}</span></div><button class="sm" data-a="pts"${f&&f.names&&f.names.length?"":" disabled"}>Kies</button></div>`+
+  `<div class="stg"><div>Tabblad met targets<br><span class="lbl">${f&&f.tsheet?esc(f.tsheet):"Geen"}</span></div><button class="sm" data-a="ptt"${f&&f.names&&f.names.length?"":" disabled"}>Kies</button></div>`+
+  `<div class="stg"><div>Lijst bijwerken<br><span class="lbl">Alleen nodig als je lijnen in de Excel wijzigde. ↻ ververst enkel de koersen van de geladen lijst.</span></div><button class="sm" data-a="sync"${f&&f.sheet?"":" disabled"}>Bijwerken</button></div>`+
+  (U.syMsg?`<div class="m" style="font-size:12px;margin:0 2px 6px;">${esc(U.syMsg)}</div>`:"")+
+  (f&&f.names&&f.names.length?"":`<div class="m" style="font-size:12px;margin:0 2px 6px;">Kies een Excel-bestand van dit toestel. Daarna kies je het tabblad met je aandelen.</div>`)+
   `<div class="sec">Weergave</div><div class="stg"><div>Uiterlijk<br><span class="lbl">Kies de stijl van de app</span></div><select data-a="th">${[["","Origineel"],["a","A · Donker glas"],["b","B · Zacht licht"],["c","C · Strak fintech"]].map(o=>`<option value="${o[0]}"${(S.theme||"")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></div>`+
   `<div class="stg"><div>Automatisch verversen<br><span class="lbl">Koersen opnieuw ophalen zolang de app open staat</span></div><select data-a="rate">${[[0,"Uit"],[30,"30 seconden"],[60,"1 minuut"],[120,"2 minuten"],[300,"5 minuten"],[900,"15 minuten"]].map(o=>`<option value="${o[0]}"${(S.rate==null?60:S.rate)==o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`+
-  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten<br><span class="lbl">${!account?"Log eerst in bij Excel in OneDrive":!S.hon?"Uit":U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span></div><button class="sm" data-a="hon"${account?"":" disabled"}>${S.hon?"Nu synchroniseren":"Activeren"}</button></div>`+
-  `<div class="stg"><div>Dit is mijn echte portefeuille<br><span class="lbl">${!S.real?"Niet ingesteld: elke portefeuille die je opent, wordt bewaard":(S.file&&S.file.id===S.real.id&&S.file.sheet===S.real.sheet)?"Ingesteld: "+esc(S.real.name||"")+" · "+esc(S.real.sheet):"Je gebruikt nu een andere portefeuille: er wordt geen dagtotaal bewaard (echte: "+esc(S.real.name||"")+" · "+esc(S.real.sheet)+")"}</span></div>${S.file&&S.file.sheet?(S.real&&S.file.id===S.real.id&&S.file.sheet===S.real.sheet?'<button class="sm ghost" data-a="hrx">Opheffen</button>':'<button class="sm" data-a="hre">Deze instellen</button>'):""}</div>`+
+  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten (optioneel)<br><span class="lbl">${!S.hon?"Uit: de dagtotalen blijven op dit toestel":!account?esc(U.hMsg||"Inloggen bij Microsoft nodig"):U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span></div><button class="sm" data-a="hon">${!S.hon?"Activeren":!account?"Inloggen":"Nu synchroniseren"}</button></div>`+
+  (S.hon?`<div class="stg"><div>Microsoft-account<br><span class="lbl">${account?esc(account.username||"Ingelogd"):"Niet ingelogd"}</span></div><button class="sm ghost" data-a="hoff">Uitzetten</button></div>`:"")+
+  (isTest()?`<div class="stg"><div>🧪 Testtabblad actief<br><span class="lbl">Het dagtotaal wordt niet bewaard zolang een tabblad met "test" in de naam geladen is</span></div></div>`:"")+
   `<div class="stg"><div>Grafiek opnieuw starten<br><span class="lbl">Begint opnieuw bij vandaag, op al je apparaten${S.hstart?" · gestart op "+esc(S.hstart):""}</span></div><button class="sm ghost" data-a="hrs">Starten</button></div>`+
   `<div class="stg"><div>Opgeslagen dagen<br><span class="lbl">${Object.keys(S.hist).length} dagen</span></div><button class="sm ghost" data-a="hls">${U.hl?"Verberg":"Bekijk"}</button></div>`+
   (U.hl?`<div style="margin:0 2px 8px;font-size:13px;">`+Object.keys(S.hist).sort().reverse().map(k=>`<div style="display:flex;align-items:center;gap:10px;padding:3px 0;border-bottom:1px solid var(--b)"><span style="flex:1">${esc(k)}</span><span>${eur(S.hist[k])}</span><span class="ib" data-a="hdl" data-v="${esc(k)}" style="cursor:pointer" aria-label="Verwijder deze dag">✕</span></div>`).join("")+`<button class="sm ghost" data-a="hcv" style="margin-top:8px">Downloaden (csv)</button></div>`:"")+
   `<div class="sec">Beveiliging</div><div class="stg"><div>Code (9 cijfers)<br><span class="lbl">${lk?"Ingesteld":"Uit"}</span></div><button class="sm" data-a="cs">${lk?"Wijzigen":"Instellen"}</button></div>`+
   (lk?`<div class="stg"><div>Ontgrendelen met<br><span class="lbl">${esc(U.secMsg||(bioOK?"Vingerafdruk of code":"Vingerafdruk niet beschikbaar op dit toestel"))}</span></div><select data-a="meth"><option value="code"${S.bio?"":" selected"}>Code</option><option value="bio"${S.bio?" selected":""}${bioOK?"":" disabled"}>Vingerafdruk</option></select></div><div class="stg"><div>Vergrendel na</div><select data-a="la"><option value="0"${lk.after==0?" selected":""}>Direct</option><option value="60"${lk.after==60?" selected":""}>1 minuut</option><option value="300"${lk.after==300?" selected":""}>5 minuten</option><option value="900"${lk.after==900?" selected":""}>15 minuten</option></select></div><div class="stg"><div>Code uitzetten</div><button class="sm ghost" data-a="cx">Uitzetten</button></div>`:"")+
   `<div class="sec">Rechten en toegang</div><div class="m" style="font-size:12px;line-height:1.5;margin:0 2px 8px;">`+
-  `<b>Microsoft (OneDrive):</b> de app kan je OneDrive lezen (nodig om je Excel te kiezen en te lezen) en schrijft alleen in zijn eigen appmap (<i>Apps</i>) het bestand met je dagtotalen. De app kan niets verwijderen, delen of in je Excel schrijven.<br>`+
-  `<b>Inloggegevens:</b> ze staan in de opslag van deze browser op dit toestel. De code van 9 cijfers beschermt het scherm van de app, niet die opslag. Vergrendel dus je toestel.<br>`+
-  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen), Microsoft Graph, en de inlogbibliotheek van Microsoft ${window.MSAL_LOCAL?"(lokaal bestand, niet extern)":"(geladen via jsDelivr)"}. Koersen komen via de Worker van Yahoo en Beursduivel.<br>`+
-  `<a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener">Toegang van de app intrekken bij Microsoft</a></div>`+
+  `<b>Excel:</b> de app leest een Excel-bestand dat je zelf kiest op dit toestel, en alleen wanneer je op Lijst bijwerken tikt. Hij kan er niets in schrijven. Voor het lezen gebruikt hij een eigen bibliotheek (lokaal bestand, niet extern). De app heeft geen toegang tot je OneDrive en je hoeft niet in te loggen.<br>`+
+  `<b>Delen van het waardeverloop (optioneel):</b> alleen als je dit aanzet, vraagt de app Microsoft om toegang tot zijn eigen appmap in je OneDrive (<i>Apps</i>), met één bestand met je dagtotalen, en om je accountnaam te lezen. De rest van je OneDrive blijft buiten bereik. Je kunt die toegang op elk moment intrekken op de pagina voor apps en toestemmingen van je Microsoft-account.<br>`+
+  `<b>Opgeslagen op dit toestel:</b> je lijst, instellingen en dagtotalen, en alleen bij delen ook de inlogsleutels van Microsoft, staan in de opslag van deze browser. Op een computer onthoudt de browser ook welk bestand je koos (een verwijzing, geen kopie). De code van 9 cijfers beschermt het scherm van de app, niet die opslag. Vergrendel dus je toestel.<br>`+
+  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.</div>`+
   `<div class="sec">Gegevens</div><div class="stg"><div>Alle bewaarde gegevens wissen<br><span class="lbl">Instellingen, code en waardeverloop verdwijnen</span></div><button class="sm ghost" data-a="wipe">Wissen</button></div><div class="sec">Over</div><div class="stg"><div>Versie<br><span class="lbl">Noteer dit nummer bij vragen of problemen</span></div><div style="font-variant-numeric:tabular-nums" data-a="vtap">${VER}</div></div><div class="m" style="font-size:11px;margin:8px 2px 0">© 2026 Wouter Janssens · alle rechten voorbehouden. Niet kopiëren, aanpassen of verspreiden zonder toestemming. Contact: <a href="mailto:wj.apps.store@gmail.com">wj.apps.store@gmail.com</a></div></div>`;
 }
 function pickerH(){
   const ps=U.ps;
-  let h=`<div class="hd"><span class="ib" data-a="pback" aria-label="Terug">←</span><div class="t">${ps.mode==="file"?"Kies Excel-bestand":ps.which==="aandelen"?"Tabblad met aandelen":"Tabblad met targets"}</div></div><div class="body">`;
+  let h=`<div class="hd"><span class="ib" data-a="pback" aria-label="Terug">←</span><div class="t">${ps.which==="aandelen"?"Tabblad met aandelen":"Tabblad met targets"}</div></div><div class="body">`;
   if(ps.err)h+=`<p class="warn">${esc(ps.err)}</p>`;
-  if(ps.busy)return h+'<p class="m">Laden…</p></div>';
-  if(ps.mode==="file"){
-    h+=`<p><b>/ ${esc(ps.stack.map(s=>s.name).join(" / "))}</b></p>`+(ps.stack.length?'<button class="sm ghost" data-a="pup">← Terug</button>':"")+'<ul class="pl">'+(ps.items.map((x,i)=>`<li data-a="pi" data-v="${i}">${x.folder?"📁":"📄"} ${esc(x.name)}</li>`).join("")||"<li>Geen mappen of Excel-bestanden hier</li>")+"</ul>";
-  } else {
-    h+=`<p class="m">${esc(S.file.name)}</p><ul class="pl">`+ps.items.map((x,i)=>`<li data-a="pi" data-v="${i}">${esc(x)}</li>`).join("")+"</ul>"+(ps.which==="targets"?'<button class="ghost" data-a="psk">Geen targets gebruiken</button>':"");
-  }
+  h+=`<p class="m">${esc(S.file.name)}</p>`+(ps.which==="aandelen"?'<p class="m" style="font-size:12px;">Een tabblad met "test" in de naam telt niet mee in het dagtotaal.</p>':"")+'<ul class="pl">'+ps.items.map((x,i)=>`<li data-a="pi" data-v="${i}">${esc(x)}</li>`).join("")+"</ul>"+(ps.which==="targets"?'<button class="ghost" data-a="psk">Geen targets gebruiken</button>':"");
   return h+"</div>";
 }
 const THC={"":"#0b5ed7",a:"#0b1020",b:"#f3f5fb",c:"#0f172a"};
@@ -1306,29 +1383,14 @@ function render(){
 }
 function draw(){if(U.scr==="app"||U.scr==="picker")render()}
 
-/* ---------- bestand kiezen ---------- */
-async function pFolder(){
-  const ps=U.ps;ps.busy=true;ps.err="";render();
-  try{
-    const cur=ps.stack[ps.stack.length-1];
-    let url=(cur?`/me/drive/items/${cur.id}/children`:"/me/drive/root/children")+"?$select=id,name,folder&$top=200",its=[];
-    while(url){const d=await g(url.replace("https://graph.microsoft.com/v1.0",""),true);its=its.concat(d.value);url=d["@odata.nextLink"]||null}
-    ps.items=its.filter(x=>x.folder||/\.xls[xm]$/i.test(x.name)).sort((a,b)=>(!!b.folder-!!a.folder)||a.name.localeCompare(b.name));
-  }catch(e){ps.err=e.message}
-  ps.busy=false;render();
-}
-async function pSheets(which,chain){
-  U.ps={mode:"sheet",which,chain,items:[],busy:true,err:"",stack:[]};U.scr="picker";render();
-  try{const d=await g(`/me/drive/items/${S.file.id}/workbook/worksheets?$select=name`,true);U.ps.items=d.value.map(s=>s.name)}catch(e){U.ps.err=e.message}
-  U.ps.busy=false;render();
+/* ---------- tabblad kiezen ---------- */
+function pSheets(which,chain){
+  const names=(S.file&&S.file.names)||[];
+  U.ps={mode:"sheet",which,chain,items:names,busy:false,err:names.length?"":"Laad eerst het bestand",stack:[]};U.scr="picker";render();
 }
 function pFinish(chain){
-  if(chain){U.scr="app";U.tab=0;U.view=0;render();syncExcel(true).then(()=>refresh())}
-  else{U.scr="settings";render()}
-}
-function pStart(){
-  if(!account){doLogin();return}
-  U.ps={mode:"file",stack:[],items:[],busy:true,err:""};U.scr="picker";pFolder();
+  if(chain){U.scr="app";U.tab=0;U.view=0;render()}else{U.scr="settings";render()}
+  (WBBUF?Promise.resolve(applyBook()):loadExcel(false)).then(()=>{if(U.scr==="app")refresh()});
 }
 
 /* ---------- code ---------- */
@@ -1397,41 +1459,32 @@ root.addEventListener("click",e=>{
   else if(a==="ig"){S.iopen=S.iopen||{};S.iopen[v]=!S.iopen[v];save()}
   else if(a==="tm"){S.totMode=S.totMode==="p"?"e":"p";save()}
   else if(a==="ix"){S.idxOn=S.idxOn.includes(v)?S.idxOn.filter(x=>x!==v):S.idxOn.concat(v);save();loadIdx()}
-  else if(a==="refresh"){refresh();return}
-  else if(a==="hon"){S.hon=true;save();U.hMsg="";render();histSync(true,true);return}
+  else if(a==="refresh"){refresh(true);return}
+  else if(a==="hon"){S.hon=true;save();U.hMsg="";render();needMsal().then(()=>{if(!account)return doLogin();return histSync(true,true)}).catch(e=>{U.hMsg=e.message||"Mislukt";render()});return}
+  else if(a==="hoff"){S.hon=false;S.hsync=0;msalForget();save();U.hMsg="";render();return}
   else if(a==="hrs"){if(confirm("De grafiek opnieuw starten bij vandaag? De oude dagen worden op al je apparaten gewist. Dit kan niet ongedaan worden gemaakt.")){histReset();U.cfgMsg="Grafiek opnieuw gestart";render()}return}
-  else if(a==="hre"){if(S.file&&S.file.sheet){S.real={id:S.file.id,name:S.file.name,sheet:S.file.sheet};save();render()}return}
-  else if(a==="hrx"){S.real=null;save();render();return}
   else if(a==="hls"){U.hl=!U.hl;render();return}
   else if(a==="hdl"){const k=v;S.hts=S.hts||{};delete S.hist[k];S.hts[k]=Date.now();save();render();histSync(true);return}
   else if(a==="hcv"){histCsv();return}
-  else if(a==="sync"){syncExcel(true).then(ok=>{if(ok)refresh()});return}
+  else if(a==="sync"){loadExcel(false).then(ok=>{if(ok)refresh()});return}
   else if(a==="cfg")U.scr="settings";
   else if(a==="back"){U.scr="app";render();refresh();return}
   else if(a==="sp"){S.proxy=$("proxy").value.trim();S.pkey=$("pkey").value.trim();save();UQ={};VXD=undefined;Q={};FXQ={};HIST={};IXD={};U.cfgMsg="Opgeslagen.";render();return}
-  else if(a==="login"){doLogin();return}
-  else if(a==="pf"){pStart();return}
+  else if(a==="pf"){loadExcel(true).then(ok=>{if(ok)refresh()});return}
   else if(a==="pts"){pSheets("aandelen",false);return}
   else if(a==="ptt"){pSheets("targets",false);return}
   else if(a==="pback"){U.scr="settings"}
-  else if(a==="pup"){U.ps.stack.pop();pFolder();return}
   else if(a==="pi"){
-    const ps=U.ps,i=+v;
-    if(ps.mode==="file"){
-      const x=ps.items[i];
-      if(x.folder){ps.stack.push({id:x.id,name:x.name});pFolder()}
-      else{S.file={id:x.id,name:x.name,sheet:"",tsheet:""};save();pSheets("aandelen",true)}
-      return;
-    }
-    const name=ps.items[i];
-    if(ps.which==="aandelen"){S.file.sheet=name;save();if(ps.chain)pSheets("targets",true);else{U.scr="settings";render()}}
+    const ps=U.ps,name=ps.items[+v];
+    if(!name)return;
+    if(ps.which==="aandelen"){S.file.sheet=name;save();if(ps.chain)pSheets("targets",true);else pFinish(false)}
     else{S.file.tsheet=name;save();pFinish(ps.chain)}
     return;
   }
   else if(a==="psk"){S.file.tsheet="";S.tgt=null;save();pFinish(U.ps.chain);return}
   else if(a==="cs"){U.scr="setup";U.step=0;U.tmp="";U.code=[];U.msg="";}
   else if(a==="cx"){if(confirm("Toegangscode uitzetten?")){S.lock=null;S.bio=null;S.fails=0;S.until=0}}
-  else if(a==="wipe"){if(confirm("Alle bewaarde gegevens wissen? Dit kan niet ongedaan worden gemaakt.")){try{localStorage.clear()}catch(x){}location.reload()}return}
+  else if(a==="wipe"){if(confirm("Alle bewaarde gegevens wissen? Dit kan niet ongedaan worden gemaakt.")){try{localStorage.clear();sessionStorage.clear();indexedDB.deleteDatabase("aandelen")}catch(x){}location.reload()}return}
   save();render();
 });
 root.addEventListener("change",e=>{
@@ -1468,7 +1521,7 @@ function navLevel(){
   const base=cfgOK()?a+1:0;
   if(U.scr==="settings")return base;
   if(U.scr==="setup")return base+1;
-  if(U.scr==="picker")return base+1+((U.ps&&U.ps.mode==="file"&&U.ps.stack)?U.ps.stack.length:0);
+  if(U.scr==="picker")return base+1;
   return a;
 }
 function syncHistory(){
@@ -1487,7 +1540,7 @@ function syncHistory(){
 function stepBack(){
   if(U.tlz){U.tlz=false;return}
   if(U.scr==="setup"){U.scr="settings";U.step=0;U.tmp="";U.code=[];U.msg="";return}
-  if(U.scr==="picker"){if(U.ps&&U.ps.mode==="file"&&U.ps.stack.length){U.ps.stack.pop();pFolder();return}U.scr="settings";return}
+  if(U.scr==="picker"){U.scr="settings";return}
   if(U.scr==="settings"){U.scr="app";setTimeout(refresh,0);return}
   if(U.tab!==0){U.tab=0;U.view=0;window.scrollTo(0,0);return}
   if(U.view!==0)U.view=0;
@@ -1523,7 +1576,16 @@ setInterval(()=>{
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 
 (async()=>{
-  try{const r=await app.handleRedirectPromise();account=(r&&r.account)||app.getAllAccounts()[0]||null;if(!r&&!/[#?].*(code|error)=/.test(location.hash+location.search))clearStale();if(r&&r.account){U.cfgMsg="Ingelogd als "+(r.account.username||"")}}catch(e){clearStale();U.cfgMsg="Inloggen mislukt: "+(e.errorMessage||e.message);U.syMsg=U.cfgMsg}
+  const back=/[#?].*(code|error)=/.test(location.hash+location.search);
+  try{
+    if(!S.v211){if(!back)msalForget();S.v211=1;delete S.real;save()}
+    if(S.hon||back){
+      await needMsal();
+      const r=await app.handleRedirectPromise();account=(r&&r.account)||app.getAllAccounts()[0]||null;
+      if(!r&&!back)clearStale();
+      if(r&&r.account){U.cfgMsg="Ingelogd als "+(r.account.username||"")}
+    }
+  }catch(e){clearStale();U.cfgMsg="Inloggen mislukt: "+(e.errorMessage||e.message);U.hMsg=U.cfgMsg}
   render();
   if(U.scr==="app")startUp();
 })();
