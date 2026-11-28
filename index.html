@@ -183,6 +183,32 @@ html[data-th="c"] .tabs div{color:#64748b}html[data-th="c"] .tabs div.on{color:#
 html[data-th="c"] .op:not(.tb):not(.sub),html[data-th="c"] .tbl{border-left:4px solid #0891b2}
 html[data-th="c"] .op.tb{border-color:#0891b2}
 html[data-th="c"] .sth{background:#f6f7f9}
+
+html[data-th="d"]{color-scheme:light;--or:#b45309;--bg:#2b7fcc;--bg2:rgba(255,255,255,.55);--tx:#0b2540;--mut:#3b5878;--b:rgba(11,37,64,.13);--b2:rgba(11,37,64,.28);--p:#0b6fd6;--up:#15803d;--dn:#c62828;--cd:rgba(255,255,255,.58);--sh:0 8px 24px rgba(8,30,70,.14)}
+html[data-th="d"] body{background:linear-gradient(165deg,#4a9be6 0%,#2b7fcc 40%,#1b5aa3 100%) fixed,#2b7fcc;color:#0b2540}
+html[data-th="d"] .hd,html[data-th="d"] .stk{background:rgba(30,100,185,.8);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html[data-th="d"] .stk .hd{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-th="d"] #ph .body{margin:8px 10px 10px;border-radius:22px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-th="d"] .m1 .body,html[data-th="d"] .m2 .body{margin-left:24px;margin-right:24px}
+html[data-th="d"] .op:not(.tb):not(.sub),html[data-th="d"] .cb,html[data-th="d"] .tbl,html[data-th="d"] .cg,html[data-th="d"] .vb{border:1px solid rgba(255,255,255,.7)}
+html[data-th="d"] .op.tb{border-color:#0b6fd6;background:rgba(11,111,214,.1)}
+html[data-th="d"] .top button,html[data-th="d"] .seg button{background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.8);color:#0b2540}
+html[data-th="d"] .top button.on,html[data-th="d"] .seg button.on{background:#0b6fd6;border-color:#0b6fd6;color:#fff}
+html[data-th="d"] button.sm:not(.ghost){background:#0f2238;color:#fff}
+html[data-th="d"] button.ghost{border-color:rgba(11,37,64,.35)}
+html[data-th="d"] .big{background:rgba(255,255,255,.6);color:#0b2540;border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh)}
+html[data-th="d"] .big .lbl{color:#3b5878}
+html[data-th="d"] .big .up{color:#15803d}html[data-th="d"] .big .dn{color:#c62828}
+html[data-th="d"] .tabs{background:rgba(8,24,44,.84);border:1px solid rgba(255,255,255,.2);border-radius:22px;margin:0 10px 10px;bottom:10px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html[data-th="d"] .tabs div{color:rgba(255,255,255,.86);border-radius:16px;margin:6px 3px}
+html[data-th="d"] .tabs div.on{color:#fff;background:#0b6fd6}
+html[data-th="d"] .tabs.tt{background:transparent;border:0;border-radius:0;margin:0;bottom:auto;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-th="d"] .tabs.tt div{color:#fff;margin:6px 2px;border-bottom:0}
+html[data-th="d"] .tabs.tt div.on{background:#0b6fd6;border-bottom-color:transparent}
+html[data-th="d"] .tbr,html[data-th="d"] .tbr small,html[data-th="d"] .tbr label{color:#fff}
+html[data-th="d"] .tbr small.old{color:#fde68a}
+html[data-th="d"] .pre{background:rgba(11,37,64,.12)}
+html[data-th="d"] .sth{background:transparent}
 .tzb.sc{display:block;overflow:auto;padding-top:6px}.tzb.sc svg{height:auto}
 .tzh .seg{margin:0}.tzh .seg button{font-size:12px;padding:4px 10px}
 .tqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:start}
@@ -728,7 +754,7 @@ function items(){
     return it;
   });
 }
-const VER="2.11.0 · 28 nov 2026";
+const VER="2.12.0 · 28 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1341,16 +1367,15 @@ function settingsH(){
   return `<div class="hd"><span class="ib" data-a="back" aria-label="Terug">←</span><div class="t">Instellingen</div></div><div class="body">`+
   `<div class="sec" style="margin-top:4px;">Koersen</div><div class="m" style="font-size:12px;margin-bottom:6px;">Adres van je eigen koersen-doorgever (Cloudflare Worker)</div><input type="url" id="proxy" placeholder="https://…workers.dev" value="${esc(S.proxy)}" style="width:100%"><div class="m" style="font-size:12px;margin:8px 0 6px;">Toegangssleutel (alleen invullen als je Worker er een vraagt)</div><input type="password" id="pkey" autocomplete="off" placeholder="sleutel" value="${esc(S.pkey||"")}" style="width:100%"><div style="margin-top:8px;"><button class="sm" data-a="sp">Opslaan</button> <small>${esc(U.cfgMsg)}</small></div>`+
   `<div class="sec">Excel (van dit toestel)</div>`+
-  `<div class="stg"><div>Bestand<br><span class="lbl">${f&&f.name?esc(f.name):"Nog niet gekozen"}${S.lt?" · lijst van "+esc(fmtLt(S.lt)):""}</span></div><button class="sm" data-a="pf">${f&&f.name?"Ander bestand":"Kies"}</button></div>`+
+  `<div class="stg"><div>Bestand<br><span class="lbl">${f&&f.name?esc(f.name):"Nog niet gekozen"}${S.lt?" · lijst van "+esc(fmtLt(S.lt)):""}<br>↻ ververst alleen de koersen van de geladen lijst. Bijwerken uit Excel doe je op het hoofdscherm, enkel als je lijnen wijzigde.</span></div><button class="sm" data-a="pf">${f&&f.name?"Ander bestand":"Kies"}</button></div>`+
   `<div class="stg"><div>Tabblad met aandelen<br><span class="lbl">${f&&f.sheet?esc(f.sheet):"Nog niet gekozen"}</span></div><button class="sm" data-a="pts"${f&&f.names&&f.names.length?"":" disabled"}>Kies</button></div>`+
   `<div class="stg"><div>Tabblad met targets<br><span class="lbl">${f&&f.tsheet?esc(f.tsheet):"Geen"}</span></div><button class="sm" data-a="ptt"${f&&f.names&&f.names.length?"":" disabled"}>Kies</button></div>`+
-  `<div class="stg"><div>Lijst bijwerken<br><span class="lbl">Alleen nodig als je lijnen in de Excel wijzigde. ↻ ververst enkel de koersen van de geladen lijst.</span></div><button class="sm" data-a="sync"${f&&f.sheet?"":" disabled"}>Bijwerken</button></div>`+
   (U.syMsg?`<div class="m" style="font-size:12px;margin:0 2px 6px;">${esc(U.syMsg)}</div>`:"")+
   (f&&f.names&&f.names.length?"":`<div class="m" style="font-size:12px;margin:0 2px 6px;">Kies een Excel-bestand van dit toestel. Daarna kies je het tabblad met je aandelen.</div>`)+
-  `<div class="sec">Weergave</div><div class="stg"><div>Uiterlijk<br><span class="lbl">Kies de stijl van de app</span></div><select data-a="th">${[["","Origineel"],["a","A · Donker glas"],["b","B · Zacht licht"],["c","C · Strak fintech"]].map(o=>`<option value="${o[0]}"${(S.theme||"")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></div>`+
+  `<div class="sec">Weergave</div><div class="stg"><div>Uiterlijk<br><span class="lbl">Kies de stijl van de app</span></div><select data-a="th">${[["","Origineel"],["a","A · Donker glas"],["b","B · Zacht licht"],["c","C · Strak fintech"],["d","D · Glasstijl"]].map(o=>`<option value="${o[0]}"${(S.theme||"")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></div>`+
   `<div class="stg"><div>Automatisch verversen<br><span class="lbl">Koersen opnieuw ophalen zolang de app open staat</span></div><select data-a="rate">${[[0,"Uit"],[30,"30 seconden"],[60,"1 minuut"],[120,"2 minuten"],[300,"5 minuten"],[900,"15 minuten"]].map(o=>`<option value="${o[0]}"${(S.rate==null?60:S.rate)==o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`+
-  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten (optioneel)<br><span class="lbl">${!S.hon?"Uit: de dagtotalen blijven op dit toestel":!account?esc(U.hMsg||"Inloggen bij Microsoft nodig"):U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span></div><button class="sm" data-a="hon">${!S.hon?"Activeren":!account?"Inloggen":"Nu synchroniseren"}</button></div>`+
-  (S.hon?`<div class="stg"><div>Microsoft-account<br><span class="lbl">${account?esc(account.username||"Ingelogd"):"Niet ingelogd"}</span></div><button class="sm ghost" data-a="hoff">Uitzetten</button></div>`:"")+
+  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten (optioneel)<br><span class="lbl">${!S.hon?"Uit: de dagtotalen blijven op dit toestel":!account?esc(U.hMsg||"Inloggen bij Microsoft nodig"):U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span></div>${!S.hon||!account?`<button class="sm" data-a="hon">${!S.hon?"Activeren":"Inloggen"}</button>`:""}</div>`+
+  (S.hon&&account?`<div class="stg"><div>Microsoft-account<br><span class="lbl">${account?esc(account.username||"Ingelogd"):"Niet ingelogd"}</span></div><button class="sm ghost" data-a="hoff">Uitzetten</button></div>`:"")+
   (isTest()?`<div class="stg"><div>🧪 Testtabblad actief<br><span class="lbl">Het dagtotaal wordt niet bewaard zolang een tabblad met "test" in de naam geladen is</span></div></div>`:"")+
   `<div class="stg"><div>Grafiek opnieuw starten<br><span class="lbl">Begint opnieuw bij vandaag, op al je apparaten${S.hstart?" · gestart op "+esc(S.hstart):""}</span></div><button class="sm ghost" data-a="hrs">Starten</button></div>`+
   `<div class="stg"><div>Opgeslagen dagen<br><span class="lbl">${Object.keys(S.hist).length} dagen</span></div><button class="sm ghost" data-a="hls">${U.hl?"Verberg":"Bekijk"}</button></div>`+
@@ -1371,7 +1396,7 @@ function pickerH(){
   h+=`<p class="m">${esc(S.file.name)}</p>`+(ps.which==="aandelen"?'<p class="m" style="font-size:12px;">Een tabblad met "test" in de naam telt niet mee in het dagtotaal.</p>':"")+'<ul class="pl">'+ps.items.map((x,i)=>`<li data-a="pi" data-v="${i}">${esc(x)}</li>`).join("")+"</ul>"+(ps.which==="targets"?'<button class="ghost" data-a="psk">Geen targets gebruiken</button>':"");
   return h+"</div>";
 }
-const THC={"":"#0b5ed7",a:"#0b1020",b:"#f3f5fb",c:"#0f172a"};
+const THC={"":"#0b5ed7",a:"#0b1020",b:"#f3f5fb",c:"#0f172a",d:"#2b7fcc"};
 function applyTheme(){const t=S.theme||"";if(t)document.documentElement.setAttribute("data-th",t);else document.documentElement.removeAttribute("data-th");const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",THC[t]||THC[""])}
 function render(){
   const y=window.scrollY;if(U.scr!=="app")U.tlz=false;applyTheme();$("ph").className=U.scr==="app"?"m"+LM():"";
