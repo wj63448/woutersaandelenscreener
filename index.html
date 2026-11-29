@@ -240,6 +240,22 @@ html[data-th="d"] .sth{background:transparent}
 .m1 .tbl:not(.wide) .r{grid-template-columns:minmax(0,1fr) 58px 88px 76px 72px}.m1 .tbl.nv:not(.wide) .r{grid-template-columns:minmax(0,1fr) 58px 88px 76px}
 .ib.spin{display:inline-block;animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 small.old{color:var(--or)}
+.nb{background:var(--bg2);border-radius:12px;padding:8px 12px;margin:0 2px 10px}
+.nbh{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;flex-wrap:wrap}
+.nbh small{font-weight:400;color:var(--mut);font-size:11px}
+.nbh .nbc{margin-left:auto;color:var(--mut)}
+.nbr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--b);cursor:pointer;font-size:14px}
+.nbr small{color:var(--mut);font-size:11px}
+.nbg{display:inline-block;font-size:11px;font-weight:600;border-radius:9px;padding:1px 8px;white-space:nowrap;cursor:pointer}
+.nbg.nh{background:var(--dn);color:#fff}
+.nbg.nr{background:#fde4b0;color:#7a4a00}
+.nbg.nn{background:var(--b);color:var(--mut)}
+.nbg.nq{background:var(--b);color:var(--tx);border:1px dashed var(--b2)}
+.nbg.sm2{margin-left:6px;padding:0 6px}
+.nit{padding:10px 0;border-bottom:1px solid var(--b)}
+.nit:last-child{border-bottom:0}
+.nit .ntl{font-weight:600;margin:4px 0 2px;font-size:14px}
+.nwarn{background:#fff1d6;color:#7a4a00;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:13px}
 </style></head><body>
 <div id="ph"></div>
 <script>
@@ -618,7 +634,7 @@ async function refresh(manual){
   const curs=[...new Set(S.pos.map(p=>Q[p.sym]).filter(q=>q&&q.cur&&q.cur!=="EUR").map(q=>q.cur))];
   await Promise.all(curs.map(async c=>{try{const x=await yq("EUR"+c+"=X");FXQ[c]={now:x.c,prev:x.prev}}catch(e){}}));
   U.stMsg="Koersen bijgewerkt om "+hhmm();
-  recordHist();histSync(false);
+  recordHist();histSync(false);loadNews();
   if(manual){const bad=S.pos.filter(p=>Q[p.sym]&&Q[p.sym].err).length;toastMsg("Bijgewerkt om "+hhmm()+(bad?" · "+bad+" mislukt":""))}
   }catch(e){U.stMsg="Bijwerken mislukt: "+(e&&e.message||e);if(manual)toastMsg("Bijwerken mislukt")}
   finally{busy=false}
@@ -754,7 +770,7 @@ function items(){
     return it;
   });
 }
-const VER="2.12.0 · 28 nov 2026";
+const VER="2.13.0 · 29 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -840,7 +856,7 @@ function tableH(gs,ta,oi,tn,part){
     if(!o)cnt+=x.l.length;
     if(o)x.l.forEach(i=>{
       cnt++;
-      h+=`<div class="r${i.tr===false?" off":""}"><div class="n">${i.k==="CASH"?cn(i.nm):`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(i.k)}" target="_blank" rel="noopener">${cn(i.nm)}</a>`}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${i.k==="CASH"&&i.v!=null?`<div></div><div></div><div></div>${WD()?"<div></div>":""}<div class="wv">${ev(i.v)}</div>`:i.v!=null?cells(i.pct,i.d,i.g||0,i.v,i.g!=null,i.gp,i.pre&&i.tr===false?i.pre.pct:null):(WD()?"<div></div>":"")+"<div></div><div></div><div></div><div class='wv'></div>"}</div>`;
+      h+=`<div class="r${i.tr===false?" off":""}"><div class="n">${i.k==="CASH"?cn(i.nm):`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(i.k)}" target="_blank" rel="noopener">${cn(i.nm)}</a>`}${i.k==="CASH"?"":nbdgT(i.k)}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${i.k==="CASH"&&i.v!=null?`<div></div><div></div><div></div>${WD()?"<div></div>":""}<div class="wv">${ev(i.v)}</div>`:i.v!=null?cells(i.pct,i.d,i.g||0,i.v,i.g!=null,i.gp,i.pre&&i.tr===false?i.pre.pct:null):(WD()?"<div></div>":"")+"<div></div><div></div><div></div><div class='wv'></div>"}</div>`;
     });
   });
   const tot=(lab,x,top)=>`<div class="r" style="font-weight:600;border-top:${top};border-bottom:none;margin-top:6px;"><div>${lab}</div>${cells(x.sp,x.sd,x.stt,x.sv,x.hasG,x.cost?x.stt/x.cost*100:null)}</div>`;
@@ -866,13 +882,75 @@ function tableH(gs,ta,oi,tn,part){
   }
   return h+"</div>";
 }
+/* ---------- nieuws (optioneel, via aparte nieuws-Worker) ---------- */
+let NW=null,NWt=0,NWerr="",nbusy=false;
+const NIMP={high:"Zeer impactvol",relevant:"Relevant",nice:"Nice to know","?":"Niet beoordeeld"},NCL={high:"nh",relevant:"nr",nice:"nn","?":"nq"},NRK={high:3,relevant:2,"?":1,nice:0};
+const NURL=/^https:\/\/([a-z0-9-]+\.)*(yahoo\.com|sec\.gov)\//i;
+function newsSyms(){const s=new Set();S.pos.forEach(p=>{if(p.sym==="CASH")return;if(p.opt){const o=optInfo(p.sym);if(o&&o.root&&/^[A-Z]{1,5}$/.test(o.root)&&!p.bd)s.add(o.root)}else if(/^[A-Za-z0-9.\-]{1,15}$/.test(String(p.sym)))s.add(String(p.sym).toUpperCase())});return[...s].slice(0,120)}
+async function loadNews(force){
+  if(!S.nurl||nbusy||(!force&&Date.now()-NWt<300000))return;
+  const sy=newsSyms();if(!sy.length)return;
+  nbusy=true;
+  try{
+    const ac=new AbortController();setTimeout(()=>ac.abort(),20000);
+    const r=await fetch(S.nurl.replace(/\/+$/,"")+"/news?s="+encodeURIComponent(sy.join(",")),{headers:S.nkey?{"X-Key":S.nkey}:{},signal:ac.signal});
+    if(!r.ok)throw new Error(r.status===401?"toegang geweigerd, controleer de sleutel":"HTTP "+r.status);
+    const j=await r.json();if(!j||typeof j.s!=="object")throw new Error("onverwacht antwoord");
+    NW=j;NWt=Date.now();NWerr=""
+  }catch(e){NWerr=String(e&&e.message||e).slice(0,80)}
+  finally{nbusy=false}
+  draw();
+}
+const newsOf=s=>(NW&&NW.s&&NW.s[String(s).toUpperCase()])||[];
+const nRecent=s=>newsOf(s).filter(x=>Date.now()-x.ts<2*864e5);
+function nTop(s){let b=null;nRecent(s).forEach(x=>{if(b===null||NRK[x.imp]>NRK[b])b=x.imp});return b}
+function nName(sy){const it=items().find(i=>!i.p.opt&&String(i.k).toUpperCase()===sy);return it?it.nm:(S.un&&S.un[sy])||sy}
+function optFlag(sy){
+  const base=String(sy).split(".")[0].toUpperCase(),n0=new Date(),t0=Date.UTC(n0.getFullYear(),n0.getMonth(),n0.getDate()),out=[];
+  S.pos.forEach(p=>{if(!p.opt)return;const o=optInfo(p.sym);if(!o||String(o.root).toUpperCase()!==base)return;const d=Math.round((Date.UTC(o.y,o.mo-1,o.d)-t0)/864e5);if(d>=0&&d<=60)out.push({p,d})});
+  return out;
+}
+const newsOpen=()=>{if(S.nc===true)return false;if(S.nc===false)return true;return newsSyms().some(s=>nTop(s)==="high")};
+const nbdgT=k=>{const t=nTop(k);if(!t||t==="nice")return"";return ` <span class="nbg ${NCL[t]} sm2" data-a="nws-open" data-v="${esc(String(k).toUpperCase())}" title="${NIMP[t]}" aria-label="${NIMP[t]}, toon nieuws">N</span>`};
+function newsBlockH(){
+  if(!S.nurl)return"";
+  const sy=newsSyms(),rows=[];let hi=0,rel=0,nice=0;
+  sy.forEach(s=>{const t=nTop(s);nice+=nRecent(s).filter(x=>x.imp==="nice").length;if(t==="high")hi++;else if(t==="relevant")rel++;if(t&&t!=="nice")rows.push({s,t})});
+  rows.sort((a,b)=>NRK[b.t]-NRK[a.t]);
+  const open=newsOpen();
+  let h=`<div class="nb"><div class="nbh" data-a="nws"><span>Nieuws</span><small>laatste 2 dagen</small>`;
+  if(!open){
+    if(!NW)h+=`<small>${NWerr?"niet geladen: "+esc(NWerr):"wordt geladen…"}</small>`;
+    else if(!hi&&!rel)h+=`<small>niets bijzonders</small>`;
+    else h+=(hi?`<span class="nbg nh">${hi} zeer impactvol</span>`:"")+(rel?`<span class="nbg nr">${rel} relevant</span>`:"");
+  }
+  h+=`<span class="nbc">${open?"▾":"▸"}</span></div>`;
+  if(open){
+    if(!NW)h+=`<div class="m" style="font-size:13px;padding:6px 0">${NWerr?"Nieuws niet geladen: "+esc(NWerr):"Nieuws wordt geladen…"}</div>`;
+    else{
+      rows.forEach(r=>{const fl=r.t==="high"?optFlag(r.s):[];h+=`<div class="nbr" data-a="nws-open" data-v="${esc(r.s)}"><div>${esc(nName(r.s))}${fl.length?`<br><small>⚠ je hebt een optie die binnen ${Math.min(...fl.map(x=>x.d))} dagen afloopt</small>`:""}</div><span class="nbg ${NCL[r.t]}">${NIMP[r.t]}</span></div>`});
+      if(!rows.length)h+=`<div class="m" style="font-size:13px;padding:6px 0">Niets bijzonders.</div>`;
+      h+=`<div class="foot" style="margin:6px 0 0">${nice?"+ "+nice+" nice to know · ":""}${NW.upd?"nieuws van "+new Date(NW.upd).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"nog geen nieuws opgehaald"}${NW.err?" · beoordeling haperde: "+esc(NW.err):""}${NWerr?" · ververs mislukt: "+esc(NWerr):""}</div>`;
+    }
+  }
+  return h+"</div>";
+}
+const nTime=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):d.getDate()+" "+MON[d.getMonth()]};
+function newsH(){
+  const sy=U.nsym||"",l=newsOf(sy),fl=optFlag(sy);
+  let h=`<div class="hd"><span class="ib" data-a="nback" aria-label="Terug">←</span><div class="t">${esc(nName(sy))}</div></div><div class="body">`;
+  if(fl.length)h+=`<div class="nwarn"><b>Raakt jouw positie</b><br>${fl.map(x=>esc(x.p.disp||optName(x.p)||x.p.sym)+" loopt over "+x.d+" dag"+(x.d===1?"":"en")+" af").join("<br>")}<br><small>Berekend op je toestel, niet verstuurd.</small></div>`;
+  if(!l.length)h+=`<div class="m" style="padding:12px 2px">Geen berichten van de laatste 14 dagen.</div>`;
+  l.forEach(x=>{const imp=NIMP[x.imp]?x.imp:"?";h+=`<div class="nit"><span class="nbg ${NCL[imp]}" style="cursor:default">${NIMP[imp]}</span> <small class="m">${esc(nTime(x.ts))} · ${esc(x.ty||"overig")} · ${esc(x.s||"")}</small><div class="ntl">${typeof x.u==="string"&&NURL.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`:esc(x.t)}</div><div class="m" style="font-size:12px">${esc(x.why||"")}</div></div>`});
+  return h+`<div class="foot">Automatisch beoordeeld door AI op basis van titel en korte tekst. Geen beleggingsadvies; controleer altijd de bron.</div></div>`;
+}
 function portOverH(){
   const A=items(),its=A.filter(i=>!i.p.opt),oi=A.filter(i=>i.p.opt),gs=groups(its),ta=agg(its),tn=agg(A);
   tn.cost=sum(tn.ok.filter(i=>i.g!=null&&i.p.qty>0),i=>i.p.paid);
   const tb=oi.length?tn:ta;
   const top=`<div class="sec" style="margin-top:6px;"><span>Dagwinnaars en -verliezers per valuta</span></div>${top3H(gs)}`;let h="";
   h+=`<div class="big"><div class="lbl">Winst/verlies vandaag (in euro en %)</div><div style="display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 40px;"><div class="x ${cl(tb.sd)}">${A.length?es(tb.sd,2):"–"}</div>${tb.ok.some(i=>i.tr)?`<div class="x ${cl(tb.sd)}">${pc(tb.sv-tb.sd?tb.sd/(tb.sv-tb.sd)*100:0)}</div>`:""}</div>${tb.ok.some(i=>i.tr)?`<div class="lbl">Koers ${es(tb.sk,2)} · Valuta ${es(tb.sf,2)}</div>`:""}${S.showVal&&tb.sv?`<div class="lbl">Waarde portefeuille: ${eur(tb.sv)}</div>`:""}${tb.nt?`<div class="lbl">${tb.nt} ${tb.nt===1?"aandeel":"aandelen"} zonder handel vandaag niet meegeteld</div>`:""}${tb.hasG&&tb.cost?`<div class="lbl">Sinds aankoop: ${es(tb.stt,0)} (${sg(tb.stt/tb.cost*100,1)}%)</div>`:""}${fxMiss?'<div class="warn">Wisselkoers ontbreekt bij sommige aandelen</div>':""}</div>`;
-  h+=top;
+  h+=newsBlockH();h+=top;
   if(LM()<1)h+=`<div style="margin:0 2px 8px;"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button> ${listInfoH()}</div>`;
   h+=`<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label>`;
   if(WD()&&A.length)return `<div class="ov3${oi.length?"":" o2"}"><div>${h}<div class="foot">${esc(U.stMsg)} · tik op een valuta om in of uit te klappen</div></div><div>${tableH(gs,ta,oi,tn,"s")}</div>${oi.length?`<div>${tableH(gs,ta,oi,tn,"o")}</div>`:""}</div>`;
@@ -1386,7 +1464,8 @@ function settingsH(){
   `<b>Excel:</b> de app leest een Excel-bestand dat je zelf kiest op dit toestel, en alleen wanneer je op Lijst bijwerken tikt. Hij kan er niets in schrijven. Voor het lezen gebruikt hij een eigen bibliotheek (lokaal bestand, niet extern). De app heeft geen toegang tot je OneDrive en je hoeft niet in te loggen.<br>`+
   `<b>Delen van het waardeverloop (optioneel):</b> alleen als je dit aanzet, vraagt de app Microsoft om toegang tot zijn eigen appmap in je OneDrive (<i>Apps</i>), met één bestand met je dagtotalen, en om je accountnaam te lezen. De rest van je OneDrive blijft buiten bereik. Je kunt die toegang op elk moment intrekken op de pagina voor apps en toestemmingen van je Microsoft-account.<br>`+
   `<b>Opgeslagen op dit toestel:</b> je lijst, instellingen en dagtotalen, en alleen bij delen ook de inlogsleutels van Microsoft, staan in de opslag van deze browser. Op een computer onthoudt de browser ook welk bestand je koos (een verwijzing, geen kopie). De code van 9 cijfers beschermt het scherm van de app, niet die opslag. Vergrendel dus je toestel.<br>`+
-  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.</div>`+
+  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.<br><b>Nieuws (optioneel):</b> alleen als je het adres van een nieuws-Worker invult. Die Worker krijgt alleen aandeelsymbolen (nooit aantallen, prijzen of opties), haalt nieuws op bij Yahoo Finance en SEC EDGAR en laat Claude (Anthropic) titel en korte tekst beoordelen. De toegangssleutel staat in de opslag van deze browser, net als die van de koersen-Worker.</div>`+
+  `<div class="sec">Nieuws (optioneel)</div><div class="m" style="font-size:12px;margin-bottom:6px">Adres van je eigen nieuws-Worker (apart van de koersen-Worker). Leeg laten = geen nieuws.</div><input type="url" id="nurl" placeholder="https://…workers.dev" value="${esc(S.nurl||"")}" style="width:100%"><div class="m" style="font-size:12px;margin:8px 0 6px;">Toegangssleutel van de nieuws-Worker</div><input type="password" id="nkey" autocomplete="off" placeholder="sleutel" value="${esc(S.nkey||"")}" style="width:100%"><div style="margin-top:8px;"><button class="sm" data-a="sn">Opslaan</button> <small>${esc(U.ncMsg||"")}${S.nurl&&NWerr?" Laatste poging mislukt: "+esc(NWerr):S.nurl&&NW&&NW.upd?" Nieuws van "+new Date(NW.upd).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):""}</small></div>`+
   `<div class="sec">Gegevens</div><div class="stg"><div>Alle bewaarde gegevens wissen<br><span class="lbl">Instellingen, code en waardeverloop verdwijnen</span></div><button class="sm ghost" data-a="wipe">Wissen</button></div><div class="sec">Over</div><div class="stg"><div>Versie<br><span class="lbl">Noteer dit nummer bij vragen of problemen</span></div><div style="font-variant-numeric:tabular-nums" data-a="vtap">${VER}</div></div><div class="m" style="font-size:11px;margin:8px 2px 0">© 2026 Wouter Janssens · alle rechten voorbehouden. Niet kopiëren, aanpassen of verspreiden zonder toestemming. Contact: <a href="mailto:wj.apps.store@gmail.com">wj.apps.store@gmail.com</a></div></div>`;
 }
 function pickerH(){
@@ -1400,13 +1479,13 @@ const THC={"":"#0b5ed7",a:"#0b1020",b:"#f3f5fb",c:"#0f172a",d:"#2b7fcc"};
 function applyTheme(){const t=S.theme||"";if(t)document.documentElement.setAttribute("data-th",t);else document.documentElement.removeAttribute("data-th");const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",THC[t]||THC[""])}
 function render(){
   const y=window.scrollY;if(U.scr!=="app")U.tlz=false;applyTheme();$("ph").className=U.scr==="app"?"m"+LM():"";
-  $("ph").innerHTML=U.scr==="lock"?lockH(S.bio?"Vingerafdruk of code":"Voer je code in",false):U.scr==="setup"?lockH(U.step===0?"Kies een nieuwe code":"Herhaal de code",true):U.scr==="settings"?settingsH():U.scr==="picker"?pickerH():appH();
+  $("ph").innerHTML=U.scr==="lock"?lockH(S.bio?"Vingerafdruk of code":"Voer je code in",false):U.scr==="setup"?lockH(U.step===0?"Kies een nieuwe code":"Herhaal de code",true):U.scr==="settings"?settingsH():U.scr==="picker"?pickerH():U.scr==="news"?newsH():appH();
   const hd=document.querySelector(".stk")||document.querySelector(".hd");if(hd)document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");
   if(U.scr==="lock"&&S.bio&&!U.bt){U.bt=true;setTimeout(()=>bioUnlock(false),350)}
   window.scrollTo(0,y);
   syncHistory();
 }
-function draw(){if(U.scr==="app"||U.scr==="picker")render()}
+function draw(){if(U.scr==="app"||U.scr==="picker"||U.scr==="news")render()}
 
 /* ---------- tabblad kiezen ---------- */
 function pSheets(which,chain){
@@ -1492,6 +1571,10 @@ root.addEventListener("click",e=>{
   else if(a==="hdl"){const k=v;S.hts=S.hts||{};delete S.hist[k];S.hts[k]=Date.now();save();render();histSync(true);return}
   else if(a==="hcv"){histCsv();return}
   else if(a==="sync"){loadExcel(false).then(ok=>{if(ok)refresh()});return}
+  else if(a==="nws"){S.nc=newsOpen();save();render();return}
+  else if(a==="nws-open"){U.nsym=String(v||"").toUpperCase();U.scr="news";window.scrollTo(0,0);render();return}
+  else if(a==="nback"){U.scr="app";render();return}
+  else if(a==="sn"){S.nurl=$("nurl").value.trim();S.nkey=$("nkey").value.trim();save();NW=null;NWt=0;NWerr="";U.ncMsg=S.nurl?"Opgeslagen.":"Nieuws staat uit.";render();loadNews(true);return}
   else if(a==="cfg")U.scr="settings";
   else if(a==="back"){U.scr="app";render();refresh();return}
   else if(a==="sp"){S.proxy=$("proxy").value.trim();S.pkey=$("pkey").value.trim();save();UQ={};VXD=undefined;Q={};FXQ={};HIST={};IXD={};U.cfgMsg="Opgeslagen.";render();return}
@@ -1543,6 +1626,7 @@ function navLevel(){
   if(U.scr==="lock")return 0;
   const a=(U.tab!==0?1:0)+(U.tab===0&&U.view!==0?1:0);
   if(U.scr==="app")return a+(U.tlz?1:0);
+  if(U.scr==="news")return a+1;
   const base=cfgOK()?a+1:0;
   if(U.scr==="settings")return base;
   if(U.scr==="setup")return base+1;
@@ -1566,6 +1650,7 @@ function stepBack(){
   if(U.tlz){U.tlz=false;return}
   if(U.scr==="setup"){U.scr="settings";U.step=0;U.tmp="";U.code=[];U.msg="";return}
   if(U.scr==="picker"){U.scr="settings";return}
+  if(U.scr==="news"){U.scr="app";return}
   if(U.scr==="settings"){U.scr="app";setTimeout(refresh,0);return}
   if(U.tab!==0){U.tab=0;U.view=0;window.scrollTo(0,0);return}
   if(U.view!==0)U.view=0;
