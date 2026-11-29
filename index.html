@@ -770,7 +770,7 @@ function items(){
     return it;
   });
 }
-const VER="2.14.0 · 29 nov 2026";
+const VER="2.15.0 · 29 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -885,7 +885,8 @@ function tableH(gs,ta,oi,tn,part){
 /* ---------- nieuws (optioneel, via aparte nieuws-Worker) ---------- */
 let NW=null,NWt=0,NWerr="",nbusy=false;
 const NIMP={high:"Zeer impactvol",relevant:"Relevant",nice:"Nice to know","?":"Niet beoordeeld"},NCL={high:"nh",relevant:"nr",nice:"nn","?":"nq"},NRK={high:3,relevant:2,"?":1,nice:0};
-const NURL=/^https:\/\/([a-z0-9-]+\.)*(yahoo\.com|sec\.gov)\//i;
+const NURL=/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?\//i;
+const nDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
 function newsSyms(){const s=new Set();S.pos.forEach(p=>{if(p.sym==="CASH")return;if(p.opt){const o=optInfo(p.sym);if(o&&o.root&&/^[A-Z]{1,5}$/.test(o.root)&&!p.bd)s.add(o.root)}else if(/^[A-Za-z0-9.\-]{1,15}$/.test(String(p.sym)))s.add(String(p.sym).toUpperCase())});return[...s].slice(0,120)}
 async function loadNews(force){
   if(!S.nurl||S.nshow===false||nbusy||(!force&&Date.now()-NWt<300000))return;
@@ -893,7 +894,7 @@ async function loadNews(force){
   nbusy=true;
   try{
     const ac=new AbortController();setTimeout(()=>ac.abort(),20000);
-    const r=await fetch(S.nurl.replace(/\/+$/,"")+"/news?s="+encodeURIComponent(sy.join(",")),{headers:S.nkey?{"X-Key":S.nkey}:{},signal:ac.signal});
+    const r=await fetch(S.nurl.replace(/\/+$/,"")+"/news?s="+encodeURIComponent(sy.join(","))+"&n="+encodeURIComponent(sy.map(s=>s+"~"+String(nName(s)).replace(/[|~,&#]/g," ").replace(/\s+/g," ").trim().slice(0,60)).join("|")),{headers:S.nkey?{"X-Key":S.nkey}:{},signal:ac.signal});
     if(!r.ok)throw new Error(r.status===401?"toegang geweigerd, controleer de sleutel":"HTTP "+r.status);
     const j=await r.json();if(!j||typeof j.s!=="object")throw new Error("onverwacht antwoord");
     NW=j;NWt=Date.now();NWerr=""
@@ -941,7 +942,7 @@ function newsH(){
   let h=`<div class="hd"><span class="ib" data-a="nback" aria-label="Terug">←</span><div class="t">${esc(nName(sy))}</div></div><div class="body">`;
   if(fl.length)h+=`<div class="nwarn"><b>Raakt jouw positie</b><br>${fl.map(x=>esc(x.p.disp||optName(x.p)||x.p.sym)+" loopt over "+x.d+" dag"+(x.d===1?"":"en")+" af").join("<br>")}<br><small>Berekend op je toestel, niet verstuurd.</small></div>`;
   if(!l.length)h+=`<div class="m" style="padding:12px 2px">Geen berichten van de laatste 14 dagen.</div>`;
-  l.forEach(x=>{const imp=NIMP[x.imp]?x.imp:"?";h+=`<div class="nit"><span class="nbg ${NCL[imp]}" style="cursor:default">${NIMP[imp]}</span> <small class="m">${esc(nTime(x.ts))} · ${esc(x.ty||"overig")} · ${esc(x.s||"")}${x.by?" · "+(x.by==="ai"?"AI":"vaste regels"):""}</small><div class="ntl">${typeof x.u==="string"&&NURL.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`:esc(x.t)}</div><div class="m" style="font-size:12px">${esc(x.why||"")}</div></div>`});
+  l.forEach(x=>{const imp=NIMP[x.imp]?x.imp:"?";h+=`<div class="nit"><span class="nbg ${NCL[imp]}" style="cursor:default">${NIMP[imp]}</span> <small class="m">${esc(nTime(x.ts))} · ${esc(x.ty||"overig")} · ${esc(x.s||"")}${x.by?" · "+(x.by==="ai"?"AI":"vaste regels"):""}</small><div class="ntl">${typeof x.u==="string"&&NURL.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a> <small class="m">↗ ${esc(nDom(x.u))}</small>`:esc(x.t)}</div><div class="m" style="font-size:12px">${esc(x.why||"")}</div></div>`});
   return h+`<div class="foot">Automatisch beoordeeld, met vaste regels of AI (zie bij elk bericht), op basis van titel en korte tekst. Geen beleggingsadvies; controleer altijd de bron.</div></div>`;
 }
 function portOverH(){
@@ -1464,7 +1465,7 @@ function settingsH(){
   `<b>Excel:</b> de app leest een Excel-bestand dat je zelf kiest op dit toestel, en alleen wanneer je op Lijst bijwerken tikt. Hij kan er niets in schrijven. Voor het lezen gebruikt hij een eigen bibliotheek (lokaal bestand, niet extern). De app heeft geen toegang tot je OneDrive en je hoeft niet in te loggen.<br>`+
   `<b>Delen van het waardeverloop (optioneel):</b> alleen als je dit aanzet, vraagt de app Microsoft om toegang tot zijn eigen appmap in je OneDrive (<i>Apps</i>), met één bestand met je dagtotalen, en om je accountnaam te lezen. De rest van je OneDrive blijft buiten bereik. Je kunt die toegang op elk moment intrekken op de pagina voor apps en toestemmingen van je Microsoft-account.<br>`+
   `<b>Opgeslagen op dit toestel:</b> je lijst, instellingen en dagtotalen, en alleen bij delen ook de inlogsleutels van Microsoft, staan in de opslag van deze browser. Op een computer onthoudt de browser ook welk bestand je koos (een verwijzing, geen kopie). De code van 9 cijfers beschermt het scherm van de app, niet die opslag. Vergrendel dus je toestel.<br>`+
-  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.<br><b>Nieuws (optioneel):</b> alleen als je het adres van een nieuws-Worker invult. Die Worker krijgt alleen aandeelsymbolen (nooit aantallen, prijzen of opties), haalt nieuws op bij Yahoo Finance en SEC EDGAR en beoordeelt het met vaste regels. Alleen als je in die Worker ook een Anthropic-sleutel zet, laat hij Claude (Anthropic) titel en korte tekst beoordelen. De toegangssleutel staat in de opslag van deze browser, net als die van de koersen-Worker.</div>`+
+  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.<br><b>Nieuws (optioneel):</b> alleen als je het adres van een nieuws-Worker invult. Die Worker krijgt alleen aandeelsymbolen en bedrijfsnamen (nooit aantallen, prijzen of opties), haalt nieuws op bij Yahoo Finance en SEC EDGAR (krijgt daarvoor ook de bedrijfsnamen, alleen om irrelevante berichten te filteren) en beoordeelt het met vaste regels. Alleen als je in die Worker ook een Anthropic-sleutel zet, laat hij Claude (Anthropic) titel en korte tekst beoordelen. De toegangssleutel staat in de opslag van deze browser, net als die van de koersen-Worker.</div>`+
   `<div class="sec">Nieuws (optioneel)</div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="nsh"${S.nshow!==false?" checked":""}> Nieuws tonen</label></div><div class="m" style="font-size:12px;margin:6px 0">Adres van je eigen nieuws-Worker (apart van de koersen-Worker). Leeg laten = geen nieuws. Zonder Anthropic-sleutel in de Worker beoordeelt hij gratis met vaste regels.</div><input type="url" id="nurl" placeholder="https://…workers.dev" value="${esc(S.nurl||"")}" style="width:100%"><div class="m" style="font-size:12px;margin:8px 0 6px;">Toegangssleutel van de nieuws-Worker</div><input type="password" id="nkey" autocomplete="off" placeholder="sleutel" value="${esc(S.nkey||"")}" style="width:100%"><div style="margin-top:8px;"><button class="sm" data-a="sn">Opslaan</button> <small>${esc(U.ncMsg||"")}${S.nurl&&NWerr?" Laatste poging mislukt: "+esc(NWerr):S.nurl&&NW&&NW.upd?" Nieuws van "+new Date(NW.upd).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):""}</small></div>`+
   `<div class="sec">Gegevens</div><div class="stg"><div>Alle bewaarde gegevens wissen<br><span class="lbl">Instellingen, code en waardeverloop verdwijnen</span></div><button class="sm ghost" data-a="wipe">Wissen</button></div><div class="sec">Over</div><div class="stg"><div>Versie<br><span class="lbl">Noteer dit nummer bij vragen of problemen</span></div><div style="font-variant-numeric:tabular-nums" data-a="vtap">${VER}</div></div><div class="m" style="font-size:11px;margin:8px 2px 0">© 2026 Wouter Janssens · alle rechten voorbehouden. Niet kopiëren, aanpassen of verspreiden zonder toestemming. Contact: <a href="mailto:wj.apps.store@gmail.com">wj.apps.store@gmail.com</a></div></div>`;
 }
