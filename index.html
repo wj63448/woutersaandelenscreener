@@ -223,7 +223,7 @@ html[data-th="d"] .sth{background:transparent}
 .tabs.tt div b{display:inline;font-size:16px;margin:0 6px 0 0}
 .tabs.tt div.on{border-bottom-color:var(--p)}
 #ph.m1{max-width:820px;margin:0}#ph.m2{max-width:none}
-.m2 .body.nar.hm{max-width:none}.hmc{background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:12px 14px}.hmc>.ht{font-size:15px;font-weight:600;margin:0 0 10px}.hmw{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,2fr);gap:16px;align-items:start}.hmw .top{margin:0 0 8px;gap:4px;flex-wrap:wrap}.hmw .top button{flex:0 0 auto;padding:5px 12px;font-size:13px;min-height:0;height:auto}.hmt{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;color:var(--tx);text-decoration:none;overflow:hidden}.hmt:hover{outline:2px solid var(--p)}.hmt b{font-weight:600}.hmt span{font-size:12px}.m2 .body.nar{max-width:820px;margin:0;width:100%}.m2 .body.nar.vix{max-width:1200px}.m2 .body.nar.gr{max-width:1200px}.dv.dv2{grid-template-columns:122px minmax(0,1fr) 62px minmax(0,1.3fr) 54px;gap:8px 14px}.dv2 .pc{font-size:11px;text-align:right}
+.m2 .body.nar.hm{max-width:none}.hmc{background:var(--cd);border:1px solid var(--b);border-radius:12px;padding:12px 14px}.hmc>.ht{font-size:15px;font-weight:600;margin:0 0 10px}.hmw{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,2fr);gap:16px;align-items:start}.hmw .top{margin:0 0 8px;gap:4px;flex-wrap:wrap}.hmw .top button{flex:0 0 auto;padding:5px 12px;font-size:13px;min-height:0;height:auto}.hmt{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;color:var(--tx);text-decoration:none;overflow:hidden}.hmt:hover{outline:2px solid var(--p)}.hmt b{font-weight:600}.hmt span{font-size:12px}.m2 .body.nar{max-width:820px;margin:0;width:100%}.m2 .body.nar.vix{max-width:1200px}.m2 .body.nar.gr{max-width:1200px}.dv.dv2{grid-template-columns:122px minmax(0,1fr) 62px minmax(0,1.3fr) 54px;gap:8px 14px}.dv2 .pc{font-size:11px;text-align:right}
 .vix svg[aria-label^="VIX"]{max-width:720px}.vix svg.vwide{max-width:none}.vbg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}
 .m2 .top{max-width:420px}
 .m1 .body,.m2 .body{padding-left:24px;padding-right:24px}.m1 .hd,.m2 .hd{padding-left:24px;padding-right:24px}
@@ -772,7 +772,7 @@ function items(){
     return it;
   });
 }
-const VER="2.19.1 · 30 nov 2026";
+const VER="2.19.3 · 30 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1418,7 +1418,7 @@ function heatH(L,card){
     });
     h+=`</div></div>`;
   });
-  return h+`</div><div class="foot" style="text-align:left">Grootte = gewicht · kleur = koersrendement over de gekozen periode (zonder dividend) · opties en cash niet getoond · tik op een tegel om het aandeel op Yahoo Finance te openen</div></div>`;
+  return h+`</div><div class="foot" style="text-align:left">Grootte = gewicht vandaag · kleur = koersrendement over de gekozen periode (zonder dividend) · opties en cash niet getoond · tik op een tegel om het aandeel op Yahoo Finance te openen</div></div>`;
 }
 function verdH(){
   const hint=t=>`<div class="m" style="padding:12px 2px;">${t}</div>`;
