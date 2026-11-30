@@ -772,7 +772,7 @@ function items(){
     return it;
   });
 }
-const VER="2.19.3 · 30 nov 2026";
+const VER="2.19.4 · 30 nov 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1396,7 +1396,9 @@ function hmLoad(ks){
     yq(k,rg).then(x=>{HIST[key]=x.closes}).catch(()=>{HIST[key]=[]}).then(()=>{delete HMq[key];clearTimeout(HMt);HMt=setTimeout(()=>{if(U.tab===2&&U.vm==="s")draw()},300)});
   });
 }
-function hmCol(r){if(r==null)return "var(--bg2)";const a=Math.min(1,Math.abs(r)/(HMS()))*.55+.12;return r>=0?"rgba(21,128,61,"+a.toFixed(2)+")":"rgba(220,38,38,"+a.toFixed(2)+")"}
+function hmPct(r){return Math.round(22+Math.min(1,Math.abs(r)/HMS())*78)}
+function hmCol(r){if(r==null)return "var(--bg2)";return "color-mix(in srgb,var("+(r>=0?"--up":"--dn")+") "+hmPct(r)+"%,var(--cd))"}
+function hmTx(r){return r!=null&&hmPct(r)>=62?"#fff":"var(--tx)"}
 function HMS(){return[3,5,8,12,30,40][U.hp||0]}
 function heatH(L,card){
   const T=L.filter(x=>!x.opt&&x.k!=="CASH"&&x.v>0),tot=sum(T,x=>x.v);
@@ -1413,7 +1415,7 @@ function heatH(L,card){
     const sw=s.sv/tot*100;
     h+=`<div style="flex:${sw.toFixed(2)} 1 ${Math.round(sw*9)}px;min-width:${Math.max(120,Math.round(sw*6))}px;background:var(--bg2);border-radius:10px;padding:6px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px"><b>${cn(s.s)}</b><span class="m">${nm(sw,0)}%${s.avg==null?"":` · <span class="${cl(s.avg)}">${f(s.avg)}</span>`}</span></div><div style="display:flex;flex-wrap:wrap;gap:4px">`;
     s.tl.forEach(e=>{
-      const w=e.v/tot*100,nmx=e.ps[0].nm,st=`flex:${w.toFixed(2)} 1 ${Math.round(w*10)}px;min-width:56px;min-height:${Math.max(40,Math.min(110,30+Math.round(w*7)))}px;background:${hmCol(e.r)}`,inner=`<b style="font-size:${w>=6?15:w>=2.5?13:12}px">${esc(e.k)}</b><span>${f(e.r)}</span>`;
+      const w=e.v/tot*100,nmx=e.ps[0].nm,st=`flex:${w.toFixed(2)} 1 ${Math.round(w*10)}px;min-width:56px;min-height:${Math.max(40,Math.min(110,30+Math.round(w*7)))}px;background:${hmCol(e.r)};color:${hmTx(e.r)}`,inner=`<b style="font-size:${w>=6?15:w>=2.5?13:12}px">${esc(e.k)}</b><span>${f(e.r)}</span>`;
       h+=`<a class="hmt" style="${st}" href="https://finance.yahoo.com/quote/${encodeURIComponent(e.k)}" target="_blank" rel="noopener" title="${esc(nmx)} · ${nm(w,1)}% van de heatmap · open op Yahoo Finance">${inner}</a>`;
     });
     h+=`</div></div>`;
