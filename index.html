@@ -776,7 +776,7 @@ function items(){
     return it;
   });
 }
-const VER="2.20.4 · 3 dec 2026";
+const VER="2.20.5 · 3 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -939,8 +939,8 @@ const newsOpen=()=>{if(S.nc===true)return false;if(S.nc===false)return true;retu
 const nbdgT=k=>{if(S.nshow===false||!S.nurl)return"";const t=nTop(k);if(!t||t==="nice")return"";return ` <span class="nbg ${NCL[t]} sm2" data-a="nws-open" data-v="${esc(String(k).toUpperCase())}" title="${NIMP[t]}" aria-label="${NIMP[t]}, toon nieuws">N</span>`};
 function newsBlockH(){
   if(!S.nurl||S.nshow===false)return"";
-  const sy=newsSyms(),rows=[];let hi=0,rel=0,nice=0;
-  sy.forEach(s=>{const t=nTop(s);nice+=nRecent(s).filter(x=>x.imp==="nice").length;if(t==="high")hi++;else if(t==="relevant")rel++;if(t&&t!=="nice")rows.push({s,t})});
+  const sy=newsSyms(),rows=[],rrows=[];let hi=0,rel=0,nice=0;
+  sy.forEach(s=>{const t=nTop(s);nice+=nRecent(s).filter(x=>x.imp==="nice").length;if(t==="high")hi++;else if(t==="relevant")rel++;if(t&&t!=="nice")rows.push({s,t});else{const n=newsOf(s).filter(x=>x.imp!=="nice"&&isRd(x)).length;if(n)rrows.push({s,n})}});
   rows.sort((a,b)=>NRK[b.t]-NRK[a.t]);
   const open=newsOpen();
   let h=`<div class="nb"><div class="nbh" data-a="nws"><span>Nieuws</span><small>laatste 2 dagen</small>`;
@@ -954,7 +954,8 @@ function newsBlockH(){
     if(!NW)h+=`<div class="m" style="font-size:13px;padding:6px 0">${NWerr?"Nieuws niet geladen: "+esc(NWerr):"Nieuws wordt geladen…"}</div>`;
     else{
       rows.forEach(r=>{const fl=r.t==="high"?optFlag(r.s):[];h+=`<div class="nbr" data-a="nws-open" data-v="${esc(r.s)}"><div>${esc(nName(r.s))}${fl.length?`<br><small>⚠ je hebt een optie die binnen ${Math.min(...fl.map(x=>x.d))} dagen afloopt</small>`:""}</div><span class="nbg ${NCL[r.t]}">${NIMP[r.t]}</span></div>`});
-      if(!rows.length)h+=`<div class="m" style="font-size:13px;padding:6px 0">Niets bijzonders.</div>`;
+      rrows.forEach(r=>{h+=`<div class="nbr" data-a="nws-rd" data-v="${esc(r.s)}" style="opacity:.6"><div>${esc(nName(r.s))}</div><span class="nbg nn">✓ gelezen (${r.n})</span></div>`});
+      if(!rows.length&&!rrows.length)h+=`<div class="m" style="font-size:13px;padding:6px 0">Niets bijzonders.</div>`;
       h+=`<div class="foot" style="margin:6px 0 0">${NW.upd?"nieuws van "+new Date(NW.upd).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"nog geen nieuws opgehaald"}${NW.err?" · beoordeling haperde: "+esc(NW.err):""}${NWerr?" · ververs mislukt: "+esc(NWerr):""}</div>`;
     }
   }
@@ -1686,6 +1687,7 @@ root.addEventListener("click",e=>{
   else if(a==="hcv"){histCsv();return}
   else if(a==="sync"){loadExcel(false).then(ok=>{if(ok)refresh()});return}
   else if(a==="nws"){S.nc=newsOpen();save();render();return}
+  else if(a==="nws-rd"){U.nrd=true;U.nsym=String(v||"").toUpperCase();U.scr="news";window.scrollTo(0,0);render();return}
   else if(a==="nws-open"){U.nsym=String(v||"").toUpperCase();U.scr="news";window.scrollTo(0,0);render();return}
   else if(a==="nback"){U.scr="app";render();return}
   else if(a==="nrd"){const x=newsOf(U.nsym).find(y=>y.id===v);setRead(v,!(x&&isRd(x)));render();return}
