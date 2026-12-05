@@ -781,7 +781,7 @@ function items(){
     return it;
   });
 }
-const VER="2.20.6 · 4 dec 2026";
+const VER="2.20.7 · 5 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1182,6 +1182,13 @@ function optBanner(){
   if(!l.length)return "";
   return `<div class="bn" data-a="optgo" role="button">`+l.map(x=>`⚠️ ${esc(optName(x.p))} vervalt ${x.d===0?"vandaag":x.d===1?"morgen":"over "+x.d+" dagen"} (${x.o.d} ${MON[x.o.mo-1]} ${x.o.y})`).join("<br>")+`</div>`;
 }
+function optPremCells(i,o,cell){
+  const p=i.p;if(!o||p.qty<0||i.v==null||!(p.paid>0))return "";
+  const fx=i.cur==="EUR"?1:(FXQ[i.cur]||{}).now;if(!fx)return "";
+  const call=o.cp==="C",n=Math.abs(p.qty)*100,prem=p.paid*fx/n,be=call?o.strike+prem:o.strike-prem,u=UQ[o.root],c=cs(i.cur);
+  const need=u!=null&&u>0?(be/u-1)*100:null,nc=need==null?"m":(call?need>0:need<0)?"dn":"up";
+  return cell("Premie/aand.",c+nm(prem,2))+cell("Break-even",c+nm(be,2))+cell("Aandeel nu",u!=null?c+nm(u,2):"–")+cell("Nog nodig",need!=null?sg(need,1)+"%":"–",nc);
+}
 function optScen(i,o){
   const p=i.p;if(!o||i.v==null||!(p.paid>0))return "";
   const fx=i.cur==="EUR"?1:(FXQ[i.cur]||{}).now;if(!fx)return "";
@@ -1196,7 +1203,7 @@ function optScen(i,o){
     const need=u!=null&&u>0?(be/u-1)*100:null,nc=need==null?"m":(call?need>0:need<0)?"dn":"up";
     const rows=list.map(([lab,K])=>{const val=intr(K),wv=val-p.paid,rd=wv/p.paid*100;
       return `<div class="g4" style="margin-top:6px">${ce(esc(lab),c+nm(K,2))}${ce("Optie waard",sv?E(val):"–")}${ce("W/V",EC(wv,0),cl(wv))}${ce("Rendement",sg(rd,0)+"%",cl(wv))}</div>`}).join("");
-    return `<div class="sx2"><div class="sxh">${when}</div><div class="g4">${ce("Premie/aand.",c+nm(prem,2))}${ce("Break-even",c+nm(be,2))}${ce("Aandeel nu",u!=null?c+nm(u,2):"–")}${ce("Nog nodig",need!=null?sg(need,1)+"%":"–",nc)}</div>${rows}${hint}</div>`;
+    return `<div class="sx2"><div class="sxh">${when}</div>${rows}${hint}</div>`;
   }
   if(!call){
     const cost=o.strike*n/fx,tt=u!=null&&u>0?(o.strike/u-1)*100:null,kf=K=>c+nm(K,K%1?2:0),K1=o.strike*0.85,K2=o.strike*0.7;
@@ -1381,7 +1388,7 @@ function optH(){
     const td=i.v!=null&&i.tr!==false,pp=s?-i.pct:i.pct;
     return `<div class="op${cv&&cv.k?" s-"+cv.k:""}"><div class="t1"><div class="n"><a href="${i.p.bd?"https://www.beursduivel.be"+i.p.bd:"https://finance.yahoo.com/quote/"+encodeURIComponent(i.k)}" target="_blank" rel="noopener">${esc(i.nm)}</a>${covTag(cv)}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${S.showVal&&i.v!=null?`<div>${evs(i.v)}</div>`:""}</div>${bdLine(i)}${pbH([i])}`+
       `<div class="g4">${cell("Vervalt",o?o.d+" "+MON[o.mo-1]+" "+o.y:"–")}${cell("Nog",nog,dc)}${cell("Strike",o?c+nm(o.strike,o.strike%1?2:0):"–")}${cell("Aantal",(s?"−":"")+nm(i.p.qty,i.p.qty%1?2:0))}`+
-      `${cell("Koers",q&&!q.err&&q.c!=null?c+nm(q.c,2):"–")}${cell("Dag %",td?pc(pp):"–",td?cl(pp):"m")}${cell("Dag €",td?ec(i.d,2):"–",td?cl(i.d):"m")}${cell("Totaal",i.g!=null?ec(i.g,0)+`<span style="display:block;font-size:10.5px">${sg(i.gp,1)}%</span>`:"–",i.g!=null?cl(i.g):"m")}</div>${(()=>{const sc=optScen(i,o);if(!sc)return "";const op=U.sco&&i.k in U.sco?U.sco[i.k]:!!S.scen;return `<div class="scl" data-a="scn" data-v="${esc(i.k)}"><span>${op?"▾":"▸"} Scenario's</span><small>${op?"tik om te sluiten":"tik om te openen"}</small></div>${op?sc:""}`})()}</div>`;
+      `${optPremCells(i,o,cell)}${cell("Koers",q&&!q.err&&q.c!=null?c+nm(q.c,2):"–")}${cell("Dag %",td?pc(pp):"–",td?cl(pp):"m")}${cell("Dag €",td?ec(i.d,2):"–",td?cl(i.d):"m")}<div></div></div>${(()=>{const sc=optScen(i,o);if(!sc)return "";const op=U.sco&&i.k in U.sco?U.sco[i.k]:!!S.scen;return `<div class="scl" data-a="scn" data-v="${esc(i.k)}"><span>${op?"▾":"▸"} Scenario's</span><small>${op?"tik om te sluiten":"tik om te openen"}</small></div>${op?sc:""}`})()}</div>`;
   };
   const ta=oagg(its);
   h+=`<div class="op tb"><div class="t1"><div>Totaal ${sold?"verkochte":"gekochte"} ${P?"puts":"calls"}</div>${S.showVal&&ta.ok.length?`<div>${evs(ta.sv)}</div>`:""}</div>${totRow(its)}${pbH(its)}</div>`;
