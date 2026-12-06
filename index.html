@@ -184,7 +184,7 @@ html[data-th="c"] .op:not(.tb):not(.sub),html[data-th="c"] .tbl{border-left:4px 
 html[data-th="c"] .op.tb{border-color:#0891b2}
 html[data-th="c"] .sth{background:#f6f7f9}
 
-html[data-th="d"]{color-scheme:light;--or:#b45309;--bg:#2b7fcc;--bg2:rgba(255,255,255,.55);--tx:#0b2540;--mut:#3b5878;--b:rgba(11,37,64,.13);--b2:rgba(11,37,64,.28);--p:#0b6fd6;--up:#15803d;--dn:#c62828;--cd:rgba(255,255,255,.58);--sh:0 8px 24px rgba(8,30,70,.14)}
+html[data-th="d"]{--card:rgba(255,255,255,.58);color-scheme:light;--or:#b45309;--bg:#2b7fcc;--bg2:rgba(255,255,255,.55);--tx:#0b2540;--mut:#3b5878;--b:rgba(11,37,64,.13);--b2:rgba(11,37,64,.28);--p:#0b6fd6;--up:#15803d;--dn:#c62828;--cd:rgba(255,255,255,.58);--sh:0 8px 24px rgba(8,30,70,.14)}
 html[data-th="d"] body{background:linear-gradient(165deg,#4a9be6 0%,#2b7fcc 40%,#1b5aa3 100%) fixed,#2b7fcc;color:#0b2540}
 html[data-th="d"] .hd,html[data-th="d"] .stk{background:rgba(30,100,185,.8);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 html[data-th="d"] .stk .hd{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -781,7 +781,7 @@ function items(){
     return it;
   });
 }
-const VER="2.20.12 · 6 dec 2026";
+const VER="2.20.13 · 6 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
