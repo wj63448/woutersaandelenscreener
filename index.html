@@ -781,7 +781,7 @@ function items(){
     return it;
   });
 }
-const VER="2.20.10 · 6 dec 2026";
+const VER="2.20.12 · 6 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1203,7 +1203,7 @@ function optScen(i,o){
   if(!sh){
     const need=u!=null&&u>0?(be/u-1)*100:null,nc=need==null?"m":(call?need>0:need<0)?"dn":"up";
     const rows=list.map(([lab,K])=>{const val=intr(K),wv=val-p.paid,rd=wv/p.paid*100;
-      return `<div class="g4" style="margin-top:6px">${ce(esc(lab),c+nm(K,2))}${ce("Optie waard",sv?E(val):"–")}${ce("W/V",EC(wv,0),cl(wv))}${ce("Rendement",sg(rd,0)+"%",cl(wv))}</div>`}).join("");
+      return `<div class="g4" style="margin-top:6px">${ce(esc(lab),c+nm(K,2))}${ce("Optie waard",sv?DD(val,(call?Math.max(K-o.strike,0):Math.max(o.strike-K,0))*n,0).replace(/^\+/,"").replace("(+","("):"–")}${ce("W/V",DD(wv,wv*fx,0),cl(wv))}${ce("Rendement",sg(rd,0)+"%",cl(wv))}</div>`}).join("");
     return `<div class="sx2"><div class="sxh">${when}</div>${rows}${hint}</div>`;
   }
   if(!call){
@@ -1666,7 +1666,7 @@ const root=$("ph");
 root.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.getAttribute("data-a"),v=t.getAttribute("data-v");
-  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen")return;
+  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="eur")return;
   if(a==="bio"){bioUnlock(true);return}
   if(a==="key"){key(v);return}
   if(a==="del"){U.code.pop();render();return}
