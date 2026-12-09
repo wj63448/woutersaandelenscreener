@@ -112,6 +112,8 @@ input[type=text],input[type=url],input[type=date],select{font:inherit;padding:9p
 .pl li{padding:11px 6px;border-bottom:1px solid var(--b);cursor:pointer}
 .foot{font-size:11px;color:var(--mut);margin:12px 2px 2px}
 .warn{font-size:12px;color:var(--dn);margin:6px 2px}
+.syb{display:flex;align-items:center;gap:10px;margin:0 2px 10px;padding:9px 12px;border-radius:8px;border:1px solid var(--or);background:color-mix(in srgb,var(--or) 14%,transparent);font-size:13px;line-height:1.4}.syb span{flex:1}.syb button{flex:none}
+@media (max-width:480px){.syb{flex-wrap:wrap}.syb button{width:100%}}
 .ix{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ix button{font-size:12px;padding:4px 9px;border-radius:14px;background:transparent;color:var(--tx);border:1px solid var(--b2);display:inline-flex;align-items:center;gap:5px}.ix button.off{opacity:.45}.ix .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
 .ixr{display:grid;grid-template-columns:minmax(0,1fr) 62px 96px;gap:6px;padding:6px 2px;border-bottom:1px solid var(--b);font-size:12px;align-items:center}.ixr>div:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
 .tg{font-size:10.5px;padding:1px 6px;border-radius:10px;background:transparent;color:var(--mut);border:1px solid var(--b2);white-space:nowrap}
@@ -615,15 +617,20 @@ async function simSyncFile(H,ac){
     const w=await fetch(url,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify({v:1,sims:out.sims,del:out.del}),signal:ac.signal});
     if(!w.ok)throw new Error("Schrijven naar OneDrive mislukt ("+w.status+")");
   }
-  S.sims=out.sims;S.simdel=out.del;
+  S.sims=out.sims;S.simdel=out.del;U.simRem=out.sims.length;
 }
-let hBusy=false,hLast=0;
+let hBusy=false,hLast=0,hPend=false;
+function hNeedLogin(){return !!(S.hon&&(U.hNeed||(U.hInit&&!account&&!U.hErr)))}
+function syncBanner(){return hNeedLogin()?`<div class="syb" role="alert"><span><b>OneDrive-koppeling verlopen.</b> Je dagtotalen en simulaties worden niet gedeeld.</span><button class="sm" data-a="hon">Opnieuw inloggen</button></div>`:""}
 async function htok(interactive){
-  try{return (await app.acquireTokenSilent({scopes:WSC,account})).accessToken}
-  catch(e){if(interactive)await app.acquireTokenRedirect({scopes:WSC});throw new Error("Toestemming nodig: tik op Activeren bij Instellingen")}
+  try{const t=(await app.acquireTokenSilent({scopes:WSC,account})).accessToken;U.hNeed=false;return t}
+  catch(e){if(interactive)await app.acquireTokenRedirect({scopes:WSC});
+    if(navigator.onLine!==false&&!/network/i.test((e&&e.errorCode)||""))U.hNeed=true;
+    throw new Error("Inloggen nodig: tik op Opnieuw inloggen")}
 }
 async function histSync(force,interactive){
-  if(!account||!S.hon||hBusy)return;
+  if(!account||!S.hon)return;
+  if(hBusy){if(force)hPend=true;return}
   if(!force&&Date.now()-hLast<3e5)return;
   hBusy=true;
   try{
@@ -636,10 +643,12 @@ async function histSync(force,interactive){
       const w=await fetch(url,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify(out),signal:ac.signal});
       if(!w.ok)throw new Error("Schrijven naar OneDrive mislukt ("+w.status+")");
     }
-    await simSyncFile(H,ac);
-    S.hsync=Date.now();U.hMsg="";save();hLast=Date.now();
+    S.hsync=Date.now();U.hMsg="";hLast=Date.now();
+    try{await simSyncFile(H,ac);U.simOk=Date.now();U.simErr=""}catch(e){U.simErr=e&&e.name==="AbortError"?"duurde te lang":(e.message||"mislukt")}
+    save();
   }catch(e){U.hMsg=e&&e.name==="AbortError"?"Synchroniseren duurde te lang":(e.message||"Synchroniseren mislukt")}
   hBusy=false;draw();
+  if(hPend){hPend=false;histSync(true)}
 }
 function histReset(){S.hist={};S.hts={};S.hstart=todayS();save();recordHist();histSync(true)}
 function histCsv(){
@@ -679,7 +688,7 @@ async function refresh(manual){
   const curs=[...new Set(S.pos.map(p=>Q[p.sym]).filter(q=>q&&q.cur&&q.cur!=="EUR").map(q=>q.cur))];
   await Promise.all(curs.map(async c=>{try{const x=await yq("EUR"+c+"=X");FXQ[c]={now:x.c,prev:x.prev}}catch(e){}}));
   U.stMsg="Koersen bijgewerkt om "+hhmm();
-  recordHist();histSync(false);loadNews();
+  recordHist();histSync(!!manual);loadNews();
   if(manual){const bad=S.pos.filter(p=>Q[p.sym]&&Q[p.sym].err).length;toastMsg("Bijgewerkt om "+hhmm()+(bad?" · "+bad+" mislukt":""))}
   }catch(e){U.stMsg="Bijwerken mislukt: "+(e&&e.message||e);if(manual)toastMsg("Bijwerken mislukt")}
   finally{busy=false}
@@ -820,7 +829,7 @@ function items(){
     return it;
   });
 }
-const VER="2.23.0 · 9 dec 2026";
+const VER="2.23.1 · 9 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1498,7 +1507,7 @@ function simCmp(L){
     tg.forEach(g=>{const v=ids.map(i=>fn(I[i],Q[i],g[1],i)),rd=ids.map(i=>(v[i]-pd[i])/pd[i]),bi=rd.indexOf(Math.max(...rd));
       h+=`<div class="gc"><span>${g[0]} ${c}${nm(g[1],g[1]%1?2:0)}</span>${ids.map(i=>`<span><span class="${i===bi?"best":""}" style="display:block">${cell(v[i],pd[i])}</span></span>`).join("")}</div>`});return h};
   let h=`<div class="sx2 sim" style="--n:${n}"><div class="sim-t">Vergelijking · zelfde bedrag${n>2?" · "+n+" opties":""}</div><div class="sim-f"><span>Aandeel nu <b>${c}${nm(a.u,2)}</b></span><span>Rente <b>${nm(r*100,1)}%</b></span></div>`;
-  h+=`<div class="gc" style="margin-top:8px"><span></span>${ids.map(i=>`<b>${nmo(I[i])}</b>`).join("")}</div>`;
+  h+=`<div class="gc" style="margin-top:8px"><span></span>${ids.map(i=>`<b>${nmo(I[i])} <span style="color:var(--mut)">· ${I[i].d} ${MON[I[i].mo-1]} ${I[i].y}</span></b>`).join("")}</div>`;
   h+=`<div class="gc"><span>Contracten</span>${ids.map(i=>`<span>×${Q[i]} à ${c}${nm(L[i].prem,2)}</span>`).join("")}</div>`;
   h+=`<div class="gc"><span>Betaald</span>${ids.map(i=>`<span>${DV(pd[i])}</span>`).join("")}</div>`;
   h+=`<div class="gc"><span>Break-even</span>${ids.map(i=>`<span>${c}${nm(I[i].strike+L[i].prem,2)}</span>`).join("")}</div>`;
@@ -1590,7 +1599,7 @@ function appH(){
   const t=U.tab===0,v=U.tab===2,o=U.tab===3;
   const TT=LM()>=1,hmc=(v&&U.vm==="s"&&LM()>=1?" hm":"")+(U.tab===1&&U.view===1&&LM()>=1?" tgx":""),nar=LM()===2&&!(U.tab===0&&U.view===0)?(o&&U.sm&&U.cmpOn&&(U.cmpSel||[]).length>2?" nar cmpw":" nar"):"",vx=(U.tab===0&&U.view===2?" vix":U.tab===0&&U.view===1?" gr":"")+hmc;
   const tb=`<div class="tabs${TT?" tt":""}"><div data-a="tab" data-v="0" class="${t?"on":""}"><b>📈</b>Aandelen</div>${av.o?`<div data-a="tab" data-v="3" class="${o?"on":""}"><b>📜</b>Opties</div>`:""}${av.v?`<div data-a="tab" data-v="2" class="${v?"on":""}"><b>🥧</b>Verdeling</div>`:""}${av.t?`<div data-a="tab" data-v="1" class="${U.tab===1?"on":""}"><b>🎯</b>Target</div>`:""}${TT?`<span class="tbr"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button>${listInfoH()}<label><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></span>`:""}</div>`;
-  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}${av.se&&LM()===0?`<button data-a="vm" data-v="h" class="${U.vm==="h"?"on":""}">Heatmap</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
+  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${syncBanner()}${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}${av.se&&LM()===0?`<button data-a="vm" data-v="h" class="${U.vm==="h"?"on":""}">Heatmap</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
   h+=v?verdH():o?optH():t?(U.view===0?portOverH():U.view===2?vixH():portGrafH()):(U.view===0?tgtOverH():tgtGrafH());
   return h+`</div>${TT?"":tb}`+(U.tlz?tlzH():"");
 }
@@ -1750,7 +1759,7 @@ function settingsH(){
   (f&&f.names&&f.names.length?"":`<div class="m" style="font-size:12px;margin:0 2px 6px;">Kies een Excel-bestand van dit toestel. Daarna kies je het tabblad met je aandelen.</div>`)+
   `<div class="sec">Weergave</div><div class="stg"><div>Uiterlijk<br><span class="lbl">Kies de stijl van de app</span></div><select data-a="th">${[["","Origineel"],["a","A · Donker glas"],["b","B · Zacht licht"],["c","C · Strak fintech"],["d","D · Glasstijl"]].map(o=>`<option value="${o[0]}"${(S.theme||"")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></div>`+
   `<div class="stg"><div>Automatisch verversen<br><span class="lbl">Koersen opnieuw ophalen zolang de app open staat</span></div><select data-a="rate">${[[0,"Uit"],[30,"30 seconden"],[60,"1 minuut"],[120,"2 minuten"],[300,"5 minuten"],[900,"15 minuten"]].map(o=>`<option value="${o[0]}"${(S.rate==null?60:S.rate)==o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`+
-  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten (optioneel)<br><span class="lbl">${!S.hon?"Uit: de dagtotalen en simulaties blijven op dit toestel":!account?esc(U.hMsg||"Inloggen bij Microsoft nodig"):U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span></div>${!S.hon||!account?`<button class="sm" data-a="hon">${!S.hon?"Activeren":"Inloggen"}</button>`:""}</div>`+
+  `<div class="sec">Waardeverloop</div><div class="stg"><div>Delen tussen apparaten (optioneel)<br><span class="lbl">${!S.hon?"Uit: de dagtotalen en simulaties blijven op dit toestel":!account?esc(U.hMsg||"Inloggen bij Microsoft nodig"):U.hMsg?esc(U.hMsg):S.hsync?"Gesynchroniseerd om "+new Date(S.hsync).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):"Nog niet gesynchroniseerd"}</span>${S.hon&&account?`<br><span class="lbl">Simulaties: ${(S.sims||[]).length} op dit toestel${U.simErr?" · delen mislukt: "+esc(U.simErr):U.simOk?" · "+U.simRem+" in OneDrive (om "+new Date(U.simOk).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+")":" · nog niet gedeeld"}</span>`:""}</div>${!S.hon||!account||U.hNeed?`<button class="sm" data-a="hon">${!S.hon?"Activeren":U.hNeed?"Opnieuw inloggen":"Inloggen"}</button>`:""}</div>`+
   (S.hon&&account?`<div class="stg"><div>Microsoft-account<br><span class="lbl">${account?esc(account.username||"Ingelogd"):"Niet ingelogd"}</span></div><button class="sm ghost" data-a="hoff">Uitzetten</button></div>`:"")+
   (isTest()?`<div class="stg"><div>🧪 Testtabblad actief<br><span class="lbl">Het dagtotaal wordt niet bewaard zolang een tabblad met "test" in de naam geladen is</span></div></div>`:"")+
   `<div class="stg"><div>Grafiek opnieuw starten<br><span class="lbl">Begint opnieuw bij vandaag, op al je apparaten${S.hstart?" · gestart op "+esc(S.hstart):""}</span></div><button class="sm ghost" data-a="hrs">Starten</button></div>`+
@@ -1854,7 +1863,7 @@ root.addEventListener("click",e=>{
   else if(a==="simsold"){(U.sim=U.sim||{...SIMD}).sold=v==="1"}
   else if(a==="simq"){const q=U.sim=U.sim||{...SIMD};q.prem=q.u=q.mkt=null;simLoad();return}
   else if(a==="simnew"){U.sim={...SIMD}}
-  else if(a==="simsave"){const q=U.sim;if(q&&optInfo(q.sym)&&q.qty>0){S.sims=S.sims||[];const x={...q};delete x.msg;x.id=Math.random().toString(36).slice(2,12)+Date.now().toString(36);x.ts=Date.now();if(S.sims.length>=20)S.sims.shift();S.sims.push(x);save();q.msg="Bewaard.";if(account&&S.hon)histSync(true)}else if(q)q.msg="Vul eerst een geldig symbool en aantal in."}
+  else if(a==="simsave"){const q=U.sim;if(q&&optInfo(q.sym)&&q.qty>0){S.sims=S.sims||[];const x={...q};delete x.msg;x.id=Math.random().toString(36).slice(2,12)+Date.now().toString(36);x.ts=Date.now();if(S.sims.length>=20)S.sims.shift();S.sims.push(x);save();q.msg="Bewaard.";if(account&&S.hon)histSync(true).then(()=>{if(U.sim===q&&(hNeedLogin()||U.simErr)){q.msg="Bewaard op dit toestel. Niet gedeeld: "+(hNeedLogin()?"koppeling verlopen.":U.simErr+".");draw()}})}else if(q)q.msg="Vul eerst een geldig symbool en aantal in."}
   else if(a==="simcmp"){U.cmpOn=!U.cmpOn;U.cmpSel=[]}
   else if(a==="simo"){if(U.cmpOn){const c=U.cmpSel=U.cmpSel||[],i=+v,k=c.indexOf(i);if(k>=0)c.splice(k,1);else{c.push(i);if(c.length>(LM()>=1?4:2))c.shift()}}else{const x=(S.sims||[])[+v];if(x){U.sim={...SIMD,...x,msg:""}}}}
   else if(a==="simx"){S.sims=S.sims||[];const d=S.sims.splice(+v,1)[0];if(d&&d.id){S.simdel=S.simdel||{};S.simdel[d.id]=Date.now()}U.cmpSel=[];save();if(account&&S.hon)histSync(true)}
@@ -1988,6 +1997,7 @@ setInterval(()=>{if(!document.hidden)stamp()},5000);
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){hiddenAt=Date.now();stamp();return}
   if(S.lock&&U.scr!=="lock"&&U.scr!=="setup"&&(Date.now()-hiddenAt)/1000>=S.lock.after){U.scr="lock";U.code=[];U.msg="";U.bt=false;render();return}
+  if(account&&S.hon)histSync(false);
   if(U.scr==="app")refresh();
 });
 let rt=null;function setRate(){clearInterval(rt);if(S.rate>0)rt=setInterval(()=>{if(!document.hidden&&U.scr==="app")refresh()},S.rate*1000)}
@@ -2009,8 +2019,9 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
       if(!r&&!back)clearStale();
       if(r&&r.account){U.cfgMsg="Ingelogd als "+(r.account.username||"")}
     }
-  }catch(e){clearStale();U.cfgMsg="Inloggen mislukt: "+(e.errorMessage||e.message);U.hMsg=U.cfgMsg}
-  render();
+  }catch(e){clearStale();U.hErr=true;U.cfgMsg="Inloggen mislukt: "+(e.errorMessage||e.message);U.hMsg=U.cfgMsg}
+  U.hInit=true;render();
+  if(account&&S.hon)histSync(false);
   if(U.scr==="app")startUp();
 })();
 </script></body></html>
