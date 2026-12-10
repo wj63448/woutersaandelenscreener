@@ -218,8 +218,12 @@ html[data-th="d"] .sth{background:rgba(220,235,249,.97);backdrop-filter:blur(6px
 .tqk{position:relative;border-radius:8px;padding:6px 8px;margin-top:6px;border:1px solid}.tqk.s{background:rgba(127,119,221,.2);border-color:#7F77DD}.tqk.b{background:rgba(29,158,117,.2);border-color:#1D9E75}
 .tqk b{display:block;font-size:12px;padding-right:42px}.tqk span{font-size:11px;color:var(--mut)}
 .op.totg{box-shadow:inset 5px 0 0 #1D9E75!important;padding-left:14px}.op.totv{box-shadow:inset 5px 0 0 #7F77DD!important}
-.op.totg>.t1>div:first-child{font-size:17px;font-weight:600}.op.totg>.pb span{font-size:16px;font-weight:600}
+.op.totg>.t1>div:first-child{font-size:17px;font-weight:600}.op.totg>.pb span,.op.totg>.rkw>.pb span{font-size:16px;font-weight:600}
 .op.tott{border-width:3px}.op.tott>.t1>div:first-child{font-size:16px;font-weight:600}.op.tott .pb span{font-size:22px;font-weight:700}
+.rkw{display:block}.pb.rk{margin-top:6px}.pb.rk small{color:var(--p)}.pb.g4.rk{grid-template-columns:repeat(3,minmax(0,1fr))}.op.totg .pb.rk span,.op.tott .pb.rk span{font-size:14px;font-weight:600;white-space:nowrap}.op.totg .tdl .pb.rk span{font-size:11px;font-weight:400}.pb.rk small{white-space:nowrap}
+@media (min-width:900px){.rkw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:8px;align-items:stretch}.rkw .pb.rk{margin-top:0}}
+@media (max-width:899px){.tdl .rkw .pb.rk{display:none}}
+.nar.tow,.m2 .body.nar.tow{max-width:1150px}
 .tdl{cursor:pointer;border-top:1px dashed var(--b2);margin:8px 0 0 28px;padding-top:6px}.tdl .t1 div:first-child{font-size:12px;font-weight:400;color:var(--mut)}.tdl .t1 .m{font-size:18px;line-height:1}
 .op.totg .tdl .pb{background:none;padding:2px 0 0;border:0}.op.totg .tdl .pb span{font-size:11px;font-weight:400}.op.totg .tdl .pb small{font-size:9px}.op.hl2{outline:3px solid var(--p);outline-offset:2px;transition:outline-color .4s}
 svg.esv{width:15px!important;height:15px!important;max-width:15px;display:inline-block}
@@ -837,7 +841,7 @@ function items(){
     return it;
   });
 }
-const VER="2.24.3 · 9 dec 2026";
+const VER="2.24.4 · 10 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1003,7 +1007,7 @@ try{CAL=JSON.parse(localStorage.getItem(CALK)||"{}")||{}}catch(e){CAL={}}
 const calSave=()=>{try{localStorage.setItem(CALK,JSON.stringify(CAL))}catch(e){}};
 const estL=e=>e===true?"geschat":e===false?"bevestigd":"onbevestigd",estG=e=>e===false?"✓":e===true?"~":"?",estIn=(e,near)=>{const sc=near?"#b45309":"var(--tx)",fl=e===false?(near?"#EF9F27":"var(--tx)"):"var(--bg)",gc=e===false?(near?"#111":"var(--bg)"):sc,da=e==null?' stroke-dasharray="3 2.2"':"";return `<path d="M0 -11 L11 0 L0 11 L-11 0 Z" fill="${fl}" stroke="${sc}" stroke-width="1.6"${da}/><text x="0" y="4.2" text-anchor="middle" style="font-size:12px;font-weight:700" fill="${gc}">${estG(e)}</text>`},estSvg=(e,near)=>`<svg class="esv" viewBox="-12 -12 24 24" width="15" height="15" style="vertical-align:-3px" aria-hidden="true">${estIn(e,near)}</svg>`;
 const dayStart=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime()};
-const dayFmt=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]};
+const dayFmt=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]},dayFmtY=t=>dayFmt(t)+" "+new Date(t).getFullYear();
 function calSyms(){const s=new Set();S.pos.forEach(p=>{if(p.sym==="CASH"||p.man||p.bd)return;if(p.opt){const o=optInfo(p.sym);if(o&&o.root&&/^[A-Z]{1,5}$/.test(o.root))s.add(o.root)}else if(/^[A-Za-z0-9.\-]{1,15}$/.test(String(p.sym)))s.add(String(p.sym).toUpperCase())});return[...s].slice(0,120)}
 async function loadCal(){
   if(!S.proxy||calBusy)return;
@@ -1440,8 +1444,8 @@ function tlBars(W,c,grp){
     o+=`<text x="${lx}" y="${f(cyr-3)}" class="tln" style="font-size:14px">${esc(nmOf(r))}<tspan style="font-weight:400">${esc(kq(r))}</tspan></text><text x="${lx}" y="${f(cyr+12)}" class="tls" style="font-size:12px">${r.sold?"verkocht":"gekocht"} · ×${r.t.q}</text>`;
     o+=`<rect x="${x0}" y="${f(cyr-10)}" width="${f(xe-x0)}" height="20" rx="10" fill="${col}" fill-opacity=".28" stroke="${col}"/>`;
     const ce=exp?null:calNext(r.t.o.root);
-    if(ce&&ce.d<=d){const xc=Math.max(Math.min(X(ce.d),x1-6),x0+6),nr=ce.d<=14&&d<=60,sc2=nr?"#b45309":"var(--tx)",cf=ce.est===false?(nr?"#EF9F27":"var(--tx)"):"var(--bg)",da=ce.est==null?' stroke-dasharray="2.5 2"':"",lb="resultaten "+dayFmt(ce.ts)+" · "+estL(ce.est);
-      o+=`<g transform="translate(${f(xc)} ${f(cyr)})"><title>${esc("Resultaten "+dayFmt(ce.ts)+" ("+estL(ce.est)+")")}</title>${estIn(ce.est,nr)}</g>${(()=>{const lx2=Math.min(Math.max(xc,x0+52),x1-52),lw=lb.length*5.9+14;return (nr?`<rect x="${f(lx2-lw/2)}" y="${f(cyr+14)}" width="${f(lw)}" height="15" rx="7.5" fill="#EF9F27"/>`:"")+`<text x="${f(lx2)}" y="${f(cyr+25)}" text-anchor="middle" class="tls" style="font-size:10.5px${nr?";fill:#111;font-weight:700":""}">${esc(lb)}</text>`})()}`}
+    if(ce&&ce.d<=d){const xc=Math.max(Math.min(X(ce.d),x1-6),x0+6),nr=ce.d<=14&&d<=60,sc2=nr?"#b45309":"var(--tx)",cf=ce.est===false?(nr?"#EF9F27":"var(--tx)"):"var(--bg)",da=ce.est==null?' stroke-dasharray="2.5 2"':"",lb="resultaten "+dayFmtY(ce.ts)+" · "+estL(ce.est);
+      o+=`<g transform="translate(${f(xc)} ${f(cyr)})"><title>${esc("Resultaten "+dayFmtY(ce.ts)+" ("+estL(ce.est)+")")}</title>${estIn(ce.est,nr)}</g>${(()=>{const lx2=Math.min(Math.max(xc,x0+52),x1-52),lw=lb.length*5.9+14;return (nr?`<rect x="${f(lx2-lw/2)}" y="${f(cyr+14)}" width="${f(lw)}" height="15" rx="7.5" fill="#EF9F27"/>`:"")+`<text x="${f(lx2)}" y="${f(cyr+25)}" text-anchor="middle" class="tls" style="font-size:10.5px${nr?";fill:#111;font-weight:700":""}">${esc(lb)}</text>`})()}`}
     let tx,an,cx;
     if(xe+8+tw+(cw?cw+6:0)+6<=W){tx=xe+8;an="start";cx=tx+tw+6}else{cx=xe-10-cw;tx=cw?cx-6:xe-10;an="end"}
     o+=`<text x="${f(tx)}" y="${f(cyr+4)}" text-anchor="${an}" class="tls" style="fill:var(--tx)">${esc(lab)}</text>`;
@@ -1461,7 +1465,7 @@ function tlQuart(c){
   lanes.forEach(ln=>{const sold=ln.lab==="Verkocht";ln.cl.forEach(g=>g.its.forEach(t=>{const o=g.o,k=o.y*4+Math.floor((o.mo-1)/3);(m[k]=m[k]||[]).push({sold,g,t})}))});
   return `<div class="tqg">`+Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>{
     const l=m[k].sort((a,b)=>a.g.d-b.g.d),n=sum(l,x=>x.t.q);
-    const card=x=>{const d=x.g.d,u=d<7?"tqr":d<30?"tqo":d<60?"tqy":"tqn",o=x.t.o;return `<div class="tqk ${x.sold?"s":"b"}"><b>${esc(o.root+" "+(x.t.cs||"")+nm(o.strike,o.strike%1?2:0))}${(()=>{const u=UQ[o.root];return u!=null&&u>0?` <small style="font-weight:400;color:var(--mut)">(koers ${esc(x.t.cs||"")}${nm(u,2)})</small>`:""})()}</b><span>${o.d} ${MON[o.mo-1]} · ×${x.t.q}</span>${(()=>{const c=calNext(o.root);return c&&c.d<=d?`<span class="tqe${c.d<=14&&d<=60?" n":""}">${estSvg(c.est,c.d<=14&&d<=60)} resultaten ${esc(dayFmt(c.ts))} · ${estL(c.est)}</span>`:""})()}<i class="tqd ${u}">${d} d</i></div>`};
+    const card=x=>{const d=x.g.d,u=d<7?"tqr":d<30?"tqo":d<60?"tqy":"tqn",o=x.t.o;return `<div class="tqk ${x.sold?"s":"b"}"><b>${esc(o.root+" "+(x.t.cs||"")+nm(o.strike,o.strike%1?2:0))}${(()=>{const u=UQ[o.root];return u!=null&&u>0?` <small style="font-weight:400;color:var(--mut)">(koers ${esc(x.t.cs||"")}${nm(u,2)})</small>`:""})()}</b><span>${o.d} ${MON[o.mo-1]} · ×${x.t.q}</span>${(()=>{const c=calNext(o.root);return c&&c.d<=d?`<span class="tqe${c.d<=14&&d<=60?" n":""}">${estSvg(c.est,c.d<=14&&d<=60)} resultaten ${esc(dayFmtY(c.ts))} · ${estL(c.est)}</span>`:""})()}<i class="tqd ${u}">${d} d</i></div>`};
     const part=(sold,lab,col)=>{const z=l.filter(x=>x.sold===sold);return z.length?`<div class="tqs"><span class="tqp" style="background:${col}"></span>${lab} · ${sum(z,x=>x.t.q)}</div>${z.map(card).join("")}`:""};
     return `<div class="tqc"><div class="tqh">${Q[k%4]} ${Math.floor(k/4)}<small>${n} ${n===1?"contract":"contracten"}</small></div>${part(true,"Verkocht","#7F77DD")}${part(false,"Gekocht","#1D9E75")}</div>`}).join("")+`</div>`;
 }
@@ -1472,22 +1476,24 @@ function tlzH(){
   return `<div class="tlz" style="${st}"><div class="tzh"><b>Tijdslijn ${U.oc==="P"?"puts":"calls"}</b><span class="tzs">${land?"":"Kantel je telefoon naar links"}</span><div class="seg"><button data-a="tlv" data-v="b" class="${tv==="b"?"on":""}">Balken</button><button data-a="tlv" data-v="q" class="${tv==="q"?"on":""}">Kwartalen</button><button data-a="tlv" data-v="a" class="${tv==="a"?"on":""}">Per aandeel</button></div><button class="sm" data-a="tlz0">✕ Sluit</button></div><div class="tzb sc">${body||'<div class="m">Geen opties.</div>'}${body?tlLegH():""}</div></div>`;
 }
 function optTotH(){
-  const all=optItems(),cell=(lab,val,cls)=>`<div><small>${lab}</small><span class="${cls||""}">${val}</span></div>`;
+  const all=optItems(),cell=(lab,val,cls)=>`<div><small>${lab}</small><span class="${cls||""}">${val}</span></div>`,RK=!!S.totr,tk=LM()?"Terugkoopkost":"Terugkoop",dsh=v=>(v<0?"−":"")+nm(Math.abs(v),0)+" aand.";
+  const rkC=(r,sh)=>r?cell(sh?"Tijd/dag":"Tijdswaarde/dag",ec(r.th,0),cl(r.th))+cell("Beweegt als",dsh(r.de))+cell(sh?"+1% vol.":"Per +1% vol.",ec(r.ve,0),cl(r.ve)):cell(sh?"Tijd/dag":"Tijdswaarde/dag","–")+cell("Beweegt als","–")+cell(sh?"+1% vol.":"Per +1% vol.","–");
+  const rkS=l=>{const rs=l.map(optRisk).filter(Boolean);return rs.length?{th:sum(rs,x=>x.th),de:sum(rs,x=>x.de),ve:sum(rs,x=>x.ve)}:null};
   const L=[["Gekochte calls","C",false],["Verkochte calls","C",true],["Gekochte puts","P",false],["Verkochte puts","P",true]];
-  let h=all.length?`<div style="margin:4px 2px 8px;font-size:14px"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-a="totd"${S.totd?" checked":""}> Toon detail</label></div>`:"",net=0,np=false,n=0;
+  let h=all.length?`<div style="margin:4px 2px 8px;font-size:14px;display:flex;gap:18px;flex-wrap:wrap"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-a="totd"${S.totd?" checked":""}> Toon detail</label><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-a="totr"${S.totr?" checked":""}> Risico's tonen</label></div>`:"",net=0,np=false,n=0;
   L.forEach(([t,c,sd])=>{
     const l=all.filter(i=>cpOf(i)===c&&(sd?i.p.qty<0:i.p.qty>0));if(!l.length)return;
     const ok=l.filter(i=>i.v!=null&&i.g!=null);if(c==="P")np=true;n++;
     let g;
     if(!ok.length)g=`<div class="m" style="padding:4px 2px">Nog geen koersen geladen.</div>`;
     else{const pd=sum(ok,i=>i.p.paid),bk=sum(ok,i=>Math.abs(i.v)),nw=sum(ok,i=>i.g),k=cl(nw);net+=nw;
-      g=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?"Terugkoopkost":"Waard nu",ev(bk))}${cell("Netto winst",ec(nw,0),k)}${cell("Netto %",pd?sg(nw/pd*100,1)+"%":"–",k)}</div>`}
+      g=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",ev(bk))}${cell("Netto winst",ec(nw,0),k)}${cell("Netto %",pd?sg(nw/pd*100,1)+"%":"–",k)}</div>`;if(RK)g=`<div class="rkw">${g}<div class="pb g4 rk">${rkC(rkS(l),false)}</div></div>`}
     let dt="";
-    if(S.totd)dt=l.slice().sort((a,b)=>{const x=optInfo(a.k),y=optInfo(b.k);const k=o=>o?new Date(o.y,o.mo-1,o.d).getTime():9e15;return k(x)-k(y)}).map(i=>{const q=i.v!=null&&i.g!=null,pd=i.p.paid;return `<div class="tdl" data-a="totgo" data-k="${esc(i.k)}" data-c="${c}" data-v="${sd?"v":"g"}" role="button"><div class="t1"><div>${esc(i.nm)}</div><div class="m">›</div></div><div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?"Terugkoopkost":"Waard nu",q?ev(Math.abs(i.v)):"–")}${cell("Netto winst",q?ec(i.g,0):"–",q?cl(i.g):"")}${cell("Netto %",q&&pd?sg(i.g/pd*100,1)+"%":"–",q?cl(i.g):"")}</div></div>`}).join("");
+    if(S.totd)dt=l.slice().sort((a,b)=>{const x=optInfo(a.k),y=optInfo(b.k);const k=o=>o?new Date(o.y,o.mo-1,o.d).getTime():9e15;return k(x)-k(y)}).map(i=>{const q=i.v!=null&&i.g!=null,pd=i.p.paid;return `<div class="tdl" data-a="totgo" data-k="${esc(i.k)}" data-c="${c}" data-v="${sd?"v":"g"}" role="button"><div class="t1"><div>${esc(i.nm)}</div><div class="m">›</div></div>${(()=>{const b=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",q?ev(Math.abs(i.v)):"–")}${cell("Netto winst",q?ec(i.g,0):"–",q?cl(i.g):"")}${cell("Netto %",q&&pd?sg(i.g/pd*100,1)+"%":"–",q?cl(i.g):"")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(optRisk(i),true)}</div></div>`:b})()}</div>`}).join("");
     h+=`<div class="op totg ${sd?"totv":"totb"}" style="margin-top:10px"><div class="t1"><div>${t}</div></div>${g}${dt}</div>`;
   });
   if(!n)return `<div class="m" style="padding:12px 2px;">Nog geen opties.</div>`;
-  return h+`<div class="op tb tott" style="margin-top:14px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div><div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div></div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
+  return h+`<div class="op tb tott" style="margin-top:14px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div>${(()=>{const b=`<div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(rkS(all),false)}</div></div>`:b})()}</div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
 }
 /* Simulatie (2.21.0): rekent een optie door zonder dat je ze bezit; niets komt in je portefeuille of totalen */
 const SIMD={sold:false,qty:1,sym:"",prem:null,u:null,lo:null,mid:null,hi:null,dt:"",vol:null,rate:4,cur:"USD",mkt:null,msg:""};
@@ -1504,6 +1510,16 @@ function impVol(cp,S,K,T,r,price){
   let lo=.01,hi=5;if(bsPrice(cp,S,K,T,r,hi)<price)return null;
   for(let i=0;i<60;i++){const m=(lo+hi)/2;if(bsPrice(cp,S,K,T,r,m)>price)hi=m;else lo=m}
   return (lo+hi)/2;
+}
+const nPDF=x=>Math.exp(-x*x/2)*.3989423;
+function optRisk(i){
+  const o=optInfo(i.k),q=Q[i.k];if(!o||!q||q.err||i.v==null)return null;
+  const u=UQ[o.root],fx=i.cur==="EUR"?1:(FXQ[i.cur]||{}).now,r=.04;if(!(u>0)||!fx||!(q.c>0))return null;
+  const T=(new Date(o.y,o.mo-1,o.d,22,0,0)-Date.now())/31557600000;if(!(T>0))return null;
+  const v=impVol(o.cp,u,o.strike,T,r,q.c);if(!v)return null;
+  const sq=Math.sqrt(T),d1=(Math.log(u/o.strike)+(r+v*v/2)*T)/(v*sq),d2=d1-v*sq,call=o.cp==="C",kt=o.strike*Math.exp(-r*T);
+  const dl=call?nCDF(d1):nCDF(d1)-1,th=(-u*nPDF(d1)*v/(2*sq)+(call?-r*kt*nCDF(d2):r*kt*nCDF(-d2)))/365,vg=u*nPDF(d1)*sq/100,n=i.p.qty*100;
+  return {th:th*n/fx,de:dl*n,ve:vg*n/fx};
 }
 const pnS=x=>{const v=parseFloat(String(x).replace(/\s/g,"").replace(",","."));return isFinite(v)?v:null};
 const fS=v=>v==null?"":String(v).replace(".",",");
@@ -1629,7 +1645,7 @@ function optH(){
     const q=Q[i.k],c=cs(i.cur),dl=o?daysLeft(o):null,s=i.p.qty<0,cv=s?covOf(i):null;
     const dc=dl==null?"":dl<7?"dn":dl<30?"d30":dl<60?"d60":"";
     const nog=dl==null?"–":dl<0?"verlopen":dl===0?"vandaag":dl===1?"1 dag":dl+" dagen";
-    const rc=(()=>{if(!o||dl==null||dl<0)return "<div></div>";const c2=calNext(o.root);if(!c2||c2.d>dl)return "<div></div>";const nr=c2.d<=14&&dl<=60;return cell("Resultaten",`${esc(dayFmt(c2.ts))}<br><span style="font-size:10px${nr?"":";color:var(--mut)"}">${estSvg(c2.est,nr)} ${estL(c2.est)} · ${c2.d===0?"vandaag":c2.d+" d"}</span>`,nr?"d30":"")})();
+    const rc=(()=>{if(!o||dl==null||dl<0)return "<div></div>";const c2=calNext(o.root);if(!c2||c2.d>dl)return "<div></div>";const nr=c2.d<=14&&dl<=60;return cell("Resultaten",`${esc(dayFmtY(c2.ts))}<br><span style="font-size:10px${nr?"":";color:var(--mut)"}">${estSvg(c2.est,nr)} ${estL(c2.est)} · ${c2.d===0?"vandaag":c2.d+" d"}</span>`,nr?"d30":"")})();
     const td=i.v!=null&&i.tr!==false,pp=s?-i.pct:i.pct,scx=optScen(i,o),prow=s?(optScen.row||""):optPremCells(i,o,cell);
     return `<div class="op${cv&&cv.k?" s-"+cv.k:""}" data-ok="${esc(i.k)}"><div class="t1"><div class="n"><a href="${i.p.bd?"https://www.beursduivel.be"+i.p.bd:"https://finance.yahoo.com/quote/"+encodeURIComponent(i.k)}" target="_blank" rel="noopener">${esc(i.nm)}</a>${covTag(cv)}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${S.showVal&&i.v!=null?`<div>${evs(i.v)}</div>`:""}</div>${bdLine(i)}${pbH([i])}`+
       `<div class="g4">${cell("Vervalt",o?o.d+" "+MON[o.mo-1]+" "+o.y:"–")}${cell("Nog",nog,dc)}${cell("Strike",o?c+nm(o.strike,o.strike%1?2:0):"–")}${cell("Aantal",(s?"−":"")+nm(i.p.qty,i.p.qty%1?2:0))}`+
@@ -1670,7 +1686,7 @@ function appH(){
   if(U.tab===2&&U.vm==="h"&&LM()>0)U.vm="s";
   if(U.tab===2){const ok={s:av.se,i:av.inp,w:true,h:av.se&&LM()===0};if(!ok[U.vm])U.vm="w";if(!av.se&&!av.inp)U.vm="w"}
   const t=U.tab===0,v=U.tab===2,o=U.tab===3;
-  const TT=LM()>=1,hmc=(v&&U.vm==="s"&&LM()>=1?" hm":"")+(U.tab===1&&U.view===1&&LM()>=1?" tgx":""),nar=LM()===2&&!(U.tab===0&&U.view===0)?(o&&U.sm&&U.cmpOn&&(U.cmpSel||[]).length>2?" nar cmpw":" nar"):"",vx=(U.tab===0&&U.view===2?" vix":U.tab===0&&U.view===1?" gr":"")+hmc;
+  const TT=LM()>=1,hmc=(v&&U.vm==="s"&&LM()>=1?" hm":"")+(U.tab===1&&U.view===1&&LM()>=1?" tgx":""),nar=LM()===2&&!(U.tab===0&&U.view===0)?(o&&U.sm&&U.cmpOn&&(U.cmpSel||[]).length>2?" nar cmpw":o&&U.ot&&S.totr&&!U.sm&&!U.of?" nar tow":" nar"):"",vx=(U.tab===0&&U.view===2?" vix":U.tab===0&&U.view===1?" gr":"")+hmc;
   const tb=`<div class="tabs${TT?" tt":""}"><div data-a="tab" data-v="0" class="${t?"on":""}"><b>📈</b>Aandelen</div>${av.o?`<div data-a="tab" data-v="3" class="${o?"on":""}"><b>📜</b>Opties</div>`:""}${av.v?`<div data-a="tab" data-v="2" class="${v?"on":""}"><b>🥧</b>Verdeling</div>`:""}${av.t?`<div data-a="tab" data-v="1" class="${U.tab===1?"on":""}"><b>🎯</b>Target</div>`:""}${TT?`<span class="tbr"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button>${listInfoH()}<label><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></span>`:""}</div>`;
   let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${syncBanner()}${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}${av.se&&LM()===0?`<button data-a="vm" data-v="h" class="${U.vm==="h"?"on":""}">Heatmap</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
   h+=v?verdH():o?optH():t?(U.view===0?portOverH():U.view===2?vixH():portGrafH()):(U.view===0?tgtOverH():tgtGrafH());
@@ -1909,7 +1925,7 @@ const root=$("ph");
 root.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.getAttribute("data-a"),v=t.getAttribute("data-v");
-  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="eur"||a==="simf")return;
+  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="totr"||a==="eur"||a==="simf")return;
   if(a==="bio"){bioUnlock(true);return}
   if(a==="key"){key(v);return}
   if(a==="del"){U.code.pop();render();return}
@@ -1996,6 +2012,7 @@ root.addEventListener("change",e=>{
   if(a==="sv"){S.showVal=e.target.checked;save();render()}
   else if(a==="nsh"){S.nshow=e.target.checked;save();if(S.nshow){NWt=0;loadNews(true)}render()}
   if(a==="totd"){S.totd=e.target.checked;save();render()}
+  if(a==="totr"){S.totr=e.target.checked;save();render()}
   if(a==="scen"){S.scen=e.target.checked;U.sco={};save();render()}
   if(a==="eur"){S.eur=e.target.checked;save();render()}
   else if(a==="swp"){S.swp=e.target.checked;save();render()}
