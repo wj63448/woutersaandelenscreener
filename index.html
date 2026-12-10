@@ -217,7 +217,11 @@ html[data-th="d"] .sth{background:rgba(220,235,249,.97);backdrop-filter:blur(6px
 .tqc{background:var(--bg2);border-radius:10px;padding:8px}.tqh{font-size:12px;font-weight:600}.tqh small{display:block;font-weight:400;color:var(--mut)}.sx2 i,.op i{font-style:normal;font-size:11px;color:var(--mut)}@media(min-width:900px){.ogr.w2{flex-wrap:nowrap}.ogr.w2 .og{flex:2 1 0}.ogr.w2 .ogt,.ogr.w2 .ogf,.ogr.w2 .ogs{flex:1 1 0;width:auto}.ogr .ogt{width:110px;order:1}.ogr .ogs{order:2}.ogr .ogf{order:3}.ogr.w2 .ogt{flex:1.6 1 0}}html[data-th="d"] .tlb .tln,html[data-th="d"] .tlb .tls,html[data-th="d"] .tlb .tlm{fill:#fff}html[data-th="d"] .tlb text[style*="var(--tx)"]{fill:#fff!important}html[data-th="d"] .tlb line[stroke="var(--tx)"]{stroke:#0b2540}
 .tqk{position:relative;border-radius:8px;padding:6px 8px;margin-top:6px;border:1px solid}.tqk.s{background:rgba(127,119,221,.2);border-color:#7F77DD}.tqk.b{background:rgba(29,158,117,.2);border-color:#1D9E75}
 .tqk b{display:block;font-size:12px;padding-right:42px}.tqk span{font-size:11px;color:var(--mut)}
-.tdl{cursor:pointer;border-top:1px solid var(--b);margin-top:8px;padding-top:7px}.tdl .t1 .m{font-size:18px;line-height:1}.op.hl2{outline:3px solid var(--p);outline-offset:2px;transition:outline-color .4s}
+.op.totg{box-shadow:inset 5px 0 0 #1D9E75!important;padding-left:14px}.op.totv{box-shadow:inset 5px 0 0 #7F77DD!important}
+.op.totg>.t1>div:first-child{font-size:17px;font-weight:600}.op.totg>.pb span{font-size:16px;font-weight:600}
+.op.tott{border-width:3px}.op.tott>.t1>div:first-child{font-size:16px;font-weight:600}.op.tott .pb span{font-size:22px;font-weight:700}
+.tdl{cursor:pointer;border-top:1px dashed var(--b2);margin:8px 0 0 28px;padding-top:6px}.tdl .t1 div:first-child{font-size:12px;font-weight:400;color:var(--mut)}.tdl .t1 .m{font-size:18px;line-height:1}
+.op.totg .tdl .pb{background:none;padding:2px 0 0;border:0}.op.totg .tdl .pb span{font-size:11px;font-weight:400}.op.totg .tdl .pb small{font-size:9px}.op.hl2{outline:3px solid var(--p);outline-offset:2px;transition:outline-color .4s}
 svg.esv{width:15px!important;height:15px!important;max-width:15px;display:inline-block}
 .tll{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 2px 16px;font-size:12px;color:var(--tx)}
 .tqk .tqe{display:block;font-size:11px;color:var(--mut)}.tqk .tqe.n{color:#ea580c;font-weight:600}
@@ -833,7 +837,7 @@ function items(){
     return it;
   });
 }
-const VER="2.24.2 · 9 dec 2026";
+const VER="2.24.3 · 9 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1480,10 +1484,10 @@ function optTotH(){
       g=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?"Terugkoopkost":"Waard nu",ev(bk))}${cell("Netto winst",ec(nw,0),k)}${cell("Netto %",pd?sg(nw/pd*100,1)+"%":"–",k)}</div>`}
     let dt="";
     if(S.totd)dt=l.slice().sort((a,b)=>{const x=optInfo(a.k),y=optInfo(b.k);const k=o=>o?new Date(o.y,o.mo-1,o.d).getTime():9e15;return k(x)-k(y)}).map(i=>{const q=i.v!=null&&i.g!=null,pd=i.p.paid;return `<div class="tdl" data-a="totgo" data-k="${esc(i.k)}" data-c="${c}" data-v="${sd?"v":"g"}" role="button"><div class="t1"><div>${esc(i.nm)}</div><div class="m">›</div></div><div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?"Terugkoopkost":"Waard nu",q?ev(Math.abs(i.v)):"–")}${cell("Netto winst",q?ec(i.g,0):"–",q?cl(i.g):"")}${cell("Netto %",q&&pd?sg(i.g/pd*100,1)+"%":"–",q?cl(i.g):"")}</div></div>`}).join("");
-    h+=`<div class="op" style="margin-top:8px"><div class="t1"><div>${t}</div></div>${g}${dt}</div>`;
+    h+=`<div class="op totg ${sd?"totv":"totb"}" style="margin-top:10px"><div class="t1"><div>${t}</div></div>${g}${dt}</div>`;
   });
   if(!n)return `<div class="m" style="padding:12px 2px;">Nog geen opties.</div>`;
-  return h+`<div class="op tb" style="margin-top:12px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div><div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div></div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
+  return h+`<div class="op tb tott" style="margin-top:14px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div><div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div></div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
 }
 /* Simulatie (2.21.0): rekent een optie door zonder dat je ze bezit; niets komt in je portefeuille of totalen */
 const SIMD={sold:false,qty:1,sym:"",prem:null,u:null,lo:null,mid:null,hi:null,dt:"",vol:null,rate:4,cur:"USD",mkt:null,msg:""};
