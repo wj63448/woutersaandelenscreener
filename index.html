@@ -220,8 +220,9 @@ html[data-th="d"] .sth{background:rgba(220,235,249,.97);backdrop-filter:blur(6px
 .op.totg{box-shadow:inset 5px 0 0 #1D9E75!important;padding-left:14px}.op.totv{box-shadow:inset 5px 0 0 #7F77DD!important}
 .op.totg>.t1>div:first-child{font-size:17px;font-weight:600}.op.totg>.pb span,.op.totg>.rkw>.pb span{font-size:16px;font-weight:600}
 .op.tott{border-width:3px}.op.tott>.t1>div:first-child{font-size:16px;font-weight:600}.op.tott .pb span{font-size:22px;font-weight:700}
-.rkw{display:block}.pb.rk{margin-top:6px}.pb.rk small{color:var(--p)}.pb.g4.rk{grid-template-columns:repeat(3,minmax(0,1fr))}.op.totg .pb.rk span,.op.tott .pb.rk span{font-size:14px;font-weight:600;white-space:nowrap}.op.totg .tdl .pb.rk span{font-size:11px;font-weight:400}.pb.rk small{white-space:nowrap}
-@media (min-width:900px){.rkw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:8px;align-items:stretch}.rkw .pb.rk{margin-top:0}}
+.rkw{display:block}.pb.rk{margin-top:6px}.pb.rk small{color:var(--p)}.pb.g4.rk{grid-template-columns:repeat(3,minmax(0,1fr))}.pe{display:none}.op.totg .pb.rk span,.op.tott .pb.rk span{font-size:16px;font-weight:600;white-space:nowrap}.op.totg .tdl .pb.rk span{font-size:11px;font-weight:400}.pb.rk small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkw>.pb{align-content:center}.pb.rk>div{cursor:help}
+@media (min-width:900px){.rkw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pb.g4.rk{grid-template-columns:repeat(4,minmax(0,1fr))}.pe{display:block}.op.tott .rkw>.pb:first-child span{font-size:22px}}
+@media (min-width:900px){.rkw{display:grid;gap:8px;align-items:stretch}.rkw .pb.rk{margin-top:0}}
 @media (max-width:899px){.tdl .rkw .pb.rk{display:none}}
 .nar.tow,.m2 .body.nar.tow{max-width:1150px}
 .tdl{cursor:pointer;border-top:1px dashed var(--b2);margin:8px 0 0 28px;padding-top:6px}.tdl .t1 div:first-child{font-size:12px;font-weight:400;color:var(--mut)}.tdl .t1 .m{font-size:18px;line-height:1}
@@ -841,7 +842,7 @@ function items(){
     return it;
   });
 }
-const VER="2.24.4 · 10 dec 2026";
+const VER="2.24.5 · 11 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1477,7 +1478,10 @@ function tlzH(){
 }
 function optTotH(){
   const all=optItems(),cell=(lab,val,cls)=>`<div><small>${lab}</small><span class="${cls||""}">${val}</span></div>`,RK=!!S.totr,tk=LM()?"Terugkoopkost":"Terugkoop",dsh=v=>(v<0?"−":"")+nm(Math.abs(v),0)+" aand.";
-  const rkC=(r,sh)=>r?cell(sh?"Tijd/dag":"Tijdswaarde/dag",ec(r.th,0),cl(r.th))+cell("Beweegt als",dsh(r.de))+cell(sh?"+1% vol.":"Per +1% vol.",ec(r.ve,0),cl(r.ve)):cell(sh?"Tijd/dag":"Tijdswaarde/dag","–")+cell("Beweegt als","–")+cell(sh?"+1% vol.":"Per +1% vol.","–");
+  const TT={th:"Tijdswaarde per dag: wat deze positie per dag wint (+) of verliest (−) door het verstrijken van de tijd, bij gelijke koers. Schatting met Black-Scholes.",de:"Beweegt als: de positie beweegt ongeveer mee als zoveel aandelen van het onderliggende aandeel (delta × 100 × aantal contracten). Negatief bij verkochte opties. Schatting met Black-Scholes.",ve:"Per +1% volatiliteit: waardeverandering van de positie als de verwachte schommeling (volatiliteit) van het aandeel 1 procentpunt stijgt. Schatting met Black-Scholes."};
+  const tc=(tt,lab,val,cls)=>`<div title="${esc(tt)}"><small>${lab}</small><span class="${cls||""}">${val}</span></div>`;
+  const rkC=(r,sh,ab)=>{const pt="Kans dat je op de vervaldag winst maakt: het aandeel staat dan "+(ab?"boven":"onder")+" je break-even. Schatting met Black-Scholes (risiconeutrale kans), geen voorspelling.",pl=ab?"Kans boven b.e.":"Kans onder b.e.",pe=sh?tc(pt,pl,r&&r.pb!=null?Math.round(r.pb*100)+"%":"–"):`<div class="pe"></div>`;
+    return r?tc(TT.th,sh?"Tijd/dag":"Tijdswaarde/dag",ec(r.th,0),cl(r.th))+tc(TT.de,"Beweegt als",dsh(r.de))+tc(TT.ve,sh?"+1% vol.":"Per +1% vol.",ec(r.ve,0),cl(r.ve))+pe:tc(TT.th,sh?"Tijd/dag":"Tijdswaarde/dag","–")+tc(TT.de,"Beweegt als","–")+tc(TT.ve,sh?"+1% vol.":"Per +1% vol.","–")+pe};
   const rkS=l=>{const rs=l.map(optRisk).filter(Boolean);return rs.length?{th:sum(rs,x=>x.th),de:sum(rs,x=>x.de),ve:sum(rs,x=>x.ve)}:null};
   const L=[["Gekochte calls","C",false],["Verkochte calls","C",true],["Gekochte puts","P",false],["Verkochte puts","P",true]];
   let h=all.length?`<div style="margin:4px 2px 8px;font-size:14px;display:flex;gap:18px;flex-wrap:wrap"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-a="totd"${S.totd?" checked":""}> Toon detail</label><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-a="totr"${S.totr?" checked":""}> Risico's tonen</label></div>`:"",net=0,np=false,n=0;
@@ -1487,13 +1491,13 @@ function optTotH(){
     let g;
     if(!ok.length)g=`<div class="m" style="padding:4px 2px">Nog geen koersen geladen.</div>`;
     else{const pd=sum(ok,i=>i.p.paid),bk=sum(ok,i=>Math.abs(i.v)),nw=sum(ok,i=>i.g),k=cl(nw);net+=nw;
-      g=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",ev(bk))}${cell("Netto winst",ec(nw,0),k)}${cell("Netto %",pd?sg(nw/pd*100,1)+"%":"–",k)}</div>`;if(RK)g=`<div class="rkw">${g}<div class="pb g4 rk">${rkC(rkS(l),false)}</div></div>`}
+      g=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",ev(bk))}${cell("Netto winst",ec(nw,0),k)}${cell("Netto %",pd?sg(nw/pd*100,1)+"%":"–",k)}</div>`;if(RK)g=`<div class="rkw">${g}<div class="pb g4 rk">${rkC(rkS(l),false,(c==="C")!==sd)}</div></div>`}
     let dt="";
-    if(S.totd)dt=l.slice().sort((a,b)=>{const x=optInfo(a.k),y=optInfo(b.k);const k=o=>o?new Date(o.y,o.mo-1,o.d).getTime():9e15;return k(x)-k(y)}).map(i=>{const q=i.v!=null&&i.g!=null,pd=i.p.paid;return `<div class="tdl" data-a="totgo" data-k="${esc(i.k)}" data-c="${c}" data-v="${sd?"v":"g"}" role="button"><div class="t1"><div>${esc(i.nm)}</div><div class="m">›</div></div>${(()=>{const b=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",q?ev(Math.abs(i.v)):"–")}${cell("Netto winst",q?ec(i.g,0):"–",q?cl(i.g):"")}${cell("Netto %",q&&pd?sg(i.g/pd*100,1)+"%":"–",q?cl(i.g):"")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(optRisk(i),true)}</div></div>`:b})()}</div>`}).join("");
+    if(S.totd)dt=l.slice().sort((a,b)=>{const x=optInfo(a.k),y=optInfo(b.k);const k=o=>o?new Date(o.y,o.mo-1,o.d).getTime():9e15;return k(x)-k(y)}).map(i=>{const q=i.v!=null&&i.g!=null,pd=i.p.paid;return `<div class="tdl" data-a="totgo" data-k="${esc(i.k)}" data-c="${c}" data-v="${sd?"v":"g"}" role="button"><div class="t1"><div>${esc(i.nm)}</div><div class="m">›</div></div>${(()=>{const b=`<div class="pb g4">${cell(sd?"Ontvangen":"Betaald",ev(pd))}${cell(sd?tk:"Waard nu",q?ev(Math.abs(i.v)):"–")}${cell("Netto winst",q?ec(i.g,0):"–",q?cl(i.g):"")}${cell("Netto %",q&&pd?sg(i.g/pd*100,1)+"%":"–",q?cl(i.g):"")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(optRisk(i),true,(c==="C")!==sd)}</div></div>`:b})()}</div>`}).join("");
     h+=`<div class="op totg ${sd?"totv":"totb"}" style="margin-top:10px"><div class="t1"><div>${t}</div></div>${g}${dt}</div>`;
   });
   if(!n)return `<div class="m" style="padding:12px 2px;">Nog geen opties.</div>`;
-  return h+`<div class="op tb tott" style="margin-top:14px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div>${(()=>{const b=`<div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(rkS(all),false)}</div></div>`:b})()}</div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
+  return h+`<div class="op tb tott" style="margin-top:14px"><div class="t1"><div>Grand totaal calls${np?" en puts":""}</div></div>${(()=>{const b=`<div class="pb g4">${cell("","")}${cell("","")}${cell("Netto winst",ec(net,0),cl(net))}${cell("","")}</div>`;return RK?`<div class="rkw">${b}<div class="pb g4 rk">${rkC(rkS(all),false,true)}</div></div>`:b})()}</div><div class="foot">${esc(U.stMsg)} · Netto winst = wat de opties nu opleveren (verkocht: ontvangen premie min de terugkoopkost)</div>`;
 }
 /* Simulatie (2.21.0): rekent een optie door zonder dat je ze bezit; niets komt in je portefeuille of totalen */
 const SIMD={sold:false,qty:1,sym:"",prem:null,u:null,lo:null,mid:null,hi:null,dt:"",vol:null,rate:4,cur:"USD",mkt:null,msg:""};
@@ -1519,7 +1523,9 @@ function optRisk(i){
   const v=impVol(o.cp,u,o.strike,T,r,q.c);if(!v)return null;
   const sq=Math.sqrt(T),d1=(Math.log(u/o.strike)+(r+v*v/2)*T)/(v*sq),d2=d1-v*sq,call=o.cp==="C",kt=o.strike*Math.exp(-r*T);
   const dl=call?nCDF(d1):nCDF(d1)-1,th=(-u*nPDF(d1)*v/(2*sq)+(call?-r*kt*nCDF(d2):r*kt*nCDF(-d2)))/365,vg=u*nPDF(d1)*sq/100,n=i.p.qty*100;
-  return {th:th*n/fx,de:dl*n,ve:vg*n/fx};
+  const sh=i.p.qty<0,nn=Math.abs(n),prem=(sh&&i.p.buy>0)?i.p.buy:i.p.paid*fx/nn,be=call?o.strike+prem:o.strike-prem,above=call!==sh;
+  let pb=null;if(i.p.paid>0&&be>0){const d2b=(Math.log(u/be)+(r-v*v/2)*T)/(v*sq);pb=above?nCDF(d2b):nCDF(-d2b)}else if(i.p.paid>0&&be<=0)pb=above?1:0;
+  return {th:th*n/fx,de:dl*n,ve:vg*n/fx,pb};
 }
 const pnS=x=>{const v=parseFloat(String(x).replace(/\s/g,"").replace(",","."));return isFinite(v)?v:null};
 const fS=v=>v==null?"":String(v).replace(".",",");
