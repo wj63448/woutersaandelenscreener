@@ -222,7 +222,7 @@ html[data-th="d"] .sth{background:rgba(220,235,249,.97);backdrop-filter:blur(6px
 .op.tott{border-width:3px}.op.tott>.t1>div:first-child{font-size:16px;font-weight:600}.op.tott .pb span{font-size:22px;font-weight:700}
 .rkw{display:block}.pb.rk{margin-top:6px}.pb.rk small{color:var(--p)}.pb.g4.rk{grid-template-columns:repeat(3,minmax(0,1fr))}.pe{display:none}.op.totg .pb.rk span,.op.tott .pb.rk span{font-size:16px;font-weight:600;white-space:nowrap}.op.totg .tdl .pb.rk span{font-size:11px;font-weight:400}.pb.rk small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkw>.pb{align-content:center}.pb.rk>div{cursor:help}
 @media (min-width:900px){.rkw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pb.g4.rk{grid-template-columns:repeat(4,minmax(0,1fr))}.pe{display:block}.op.tott .rkw>.pb:first-child span{font-size:22px}}
-@media (min-width:900px){.rkw{display:grid;gap:8px;align-items:stretch}.rkw .pb.rk{margin-top:0}}
+@media (min-width:900px){.rkw{display:grid;gap:8px;align-items:stretch;margin:6px 0 2px}.rkw>.pb,.rkw>.pb.rk{margin:0!important}}
 @media (max-width:899px){.tdl .rkw .pb.rk{display:none}}
 .nar.tow,.m2 .body.nar.tow{max-width:1150px}
 .tdl{cursor:pointer;border-top:1px dashed var(--b2);margin:8px 0 0 28px;padding-top:6px}.tdl .t1 div:first-child{font-size:12px;font-weight:400;color:var(--mut)}.tdl .t1 .m{font-size:18px;line-height:1}
@@ -265,6 +265,8 @@ small.old{color:var(--or)}
 .nbg{display:inline-block;font-size:11px;font-weight:600;border-radius:9px;padding:1px 8px;white-space:nowrap;cursor:pointer}
 .nbg.nh{background:var(--dn);color:#fff}
 .nbg.nr{background:#fde4b0;color:#7a4a00}
+.nbg.ib{background:var(--up);color:#fff}.nbg.is{background:#fde4b0;color:#7a4a00}
+.dst{position:relative;height:84px;display:flex;gap:2px;margin:10px 4px 2px}.dst:before{content:"";position:absolute;left:0;right:0;top:42px;height:1px;background:currentColor;opacity:.4}.dst i{flex:1;position:relative}.dst b{position:absolute;left:0;right:0;border-radius:1px}.dst b.u{background:#2fa85f}.dst b.d{background:#e5534b}
 .nbg.nn{background:var(--b);color:var(--mut)}
 .nbg.nq{background:var(--b);color:var(--tx);border:1px dashed var(--b2)}
 .nbg.sm2{margin-left:6px;padding:0 6px}
@@ -701,7 +703,7 @@ async function refresh(manual){
   const curs=[...new Set(S.pos.map(p=>Q[p.sym]).filter(q=>q&&q.cur&&q.cur!=="EUR").map(q=>q.cur))];
   await Promise.all(curs.map(async c=>{try{const x=await yq("EUR"+c+"=X");FXQ[c]={now:x.c,prev:x.prev}}catch(e){}}));
   U.stMsg="Koersen bijgewerkt om "+hhmm();
-  recordHist();histSync(!!manual);loadNews();loadCal();
+  recordHist();histSync(!!manual);loadNews();loadCal();loadIns();
   if(manual){const bad=S.pos.filter(p=>Q[p.sym]&&Q[p.sym].err).length;toastMsg("Bijgewerkt om "+hhmm()+(bad?" · "+bad+" mislukt":""))}
   }catch(e){U.stMsg="Bijwerken mislukt: "+(e&&e.message||e);if(manual)toastMsg("Bijwerken mislukt")}
   finally{busy=false}
@@ -842,7 +844,7 @@ function items(){
     return it;
   });
 }
-const VER="2.24.5 · 11 dec 2026";
+const VER="2.26.0 · 11 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -928,7 +930,7 @@ function tableH(gs,ta,oi,tn,part){
     if(!o)cnt+=x.l.length;
     if(o)x.l.forEach(i=>{
       cnt++;
-      h+=`<div class="r${i.tr===false?" off":""}"><div class="n">${i.k==="CASH"?cn(i.nm):`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(i.k)}" target="_blank" rel="noopener">${cn(i.nm)}</a>`}${i.k==="CASH"?"":nbdgT(i.k)}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${i.k==="CASH"&&i.v!=null?`<div></div><div></div><div></div>${WD()?"<div></div>":""}<div class="wv">${ev(i.v)}</div>`:i.v!=null?cells(i.pct,i.d,i.g||0,i.v,i.g!=null,i.gp,i.pre&&i.tr===false?i.pre.pct:null):(WD()?"<div></div>":"")+"<div></div><div></div><div></div><div class='wv'></div>"}</div>`;
+      h+=`<div class="r${i.tr===false?" off":""}"><div class="n">${i.k==="CASH"?cn(i.nm):`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(i.k)}" target="_blank" rel="noopener">${cn(i.nm)}</a>`}${i.k==="CASH"?"":nbdgT(i.k)+insBdg(i.k)}${i.sub?`<br><small class="dn">${esc(i.sub)}</small>`:""}</div>${i.k==="CASH"&&i.v!=null?`<div></div><div></div><div></div>${WD()?"<div></div>":""}<div class="wv">${ev(i.v)}</div>`:i.v!=null?cells(i.pct,i.d,i.g||0,i.v,i.g!=null,i.gp,i.pre&&i.tr===false?i.pre.pct:null):(WD()?"<div></div>":"")+"<div></div><div></div><div></div><div class='wv'></div>"}</div>`;
     });
   });
   const tot=(lab,x,top)=>`<div class="r" style="font-weight:600;border-top:${top};border-bottom:none;margin-top:6px;"><div>${lab}</div>${cells(x.sp,x.sd,x.stt,x.sv,x.hasG,x.cost?x.stt/x.cost*100:null)}</div>`;
@@ -1010,6 +1012,75 @@ const estL=e=>e===true?"geschat":e===false?"bevestigd":"onbevestigd",estG=e=>e==
 const dayStart=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime()};
 const dayFmt=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]},dayFmtY=t=>dayFmt(t)+" "+new Date(t).getFullYear();
 function calSyms(){const s=new Set();S.pos.forEach(p=>{if(p.sym==="CASH"||p.man||p.bd)return;if(p.opt){const o=optInfo(p.sym);if(o&&o.root&&/^[A-Z]{1,5}$/.test(o.root))s.add(o.root)}else if(/^[A-Za-z0-9.\-]{1,15}$/.test(String(p.sym)))s.add(String(p.sym).toUpperCase())});return[...s].slice(0,120)}
+
+const INSK="aandIns";let INS={},insBusy=false;
+try{INS=JSON.parse(localStorage.getItem(INSK)||"{}")||{}}catch(e){INS={}}
+const insSave=()=>{try{localStorage.setItem(INSK,JSON.stringify(INS))}catch(e){}};
+const insBe=k=>/\.BR$/.test(k),insSyms=()=>calSyms().filter(k=>!/\.[A-Z]{1,3}$/.test(k)||insBe(k));
+const FSLK="aandFsl";let FSL=null,fslBusy=false,fslT=0;
+try{const j=JSON.parse(localStorage.getItem(FSLK)||"null");if(j&&Array.isArray(j.l)&&Date.now()-j.t<6048e5)FSL=j.l}catch(e){}
+async function loadFsl(){if(!S.proxy||FSL||fslBusy||Date.now()-fslT<3e5)return;fslBusy=true;fslT=Date.now();try{const r=await pfetch("/?fsmalist=1");if(!r.ok)throw 0;const j=await r.json();if(Array.isArray(j.l)&&j.l.length>0){FSL=j.l.filter(e=>Array.isArray(e)&&/^\d{1,8}$/.test(e[0])).map(e=>[e[0],String(e[1]).slice(0,60)]);try{localStorage.setItem(FSLK,JSON.stringify({t:Date.now(),l:FSL}))}catch(e){}}}catch(e){}finally{fslBusy=false;if(FSL)render()}}
+const curS=cu=>cu==="EUR"?"€ ":(!cu||cu==="USD")?"$ ":cu+" ",money=(n,cu)=>curS(cu)+nm(Math.round(n),0);
+async function loadIns(){
+  if(!S.proxy||insBusy)return;
+  const sy=insSyms(),now=Date.now(),fm=S.fsm||{},todo=sy.filter(k=>{const c=INS[k];if(insBe(k)&&nName(k)===k)return false;return !c||!Number.isFinite(c.t)||(insBe(k)&&(c.nn!==nName(k)||(c.id||"")!==(fm[k]||"")))||(c.er?now-c.t>36e5:now-c.t>432e5)});
+  if(!todo.length)return;
+  insBusy=true;
+  try{
+    let i=0;
+    await Promise.all([0,1,2].map(async()=>{while(i<todo.length){const k=todo[i++];
+      try{const be=insBe(k),r=await pfetch(be?"/?fsma="+encodeURIComponent(nName(k))+(fm[k]?"&id="+encodeURIComponent(fm[k]):""):"/?ins="+encodeURIComponent(k));if(!r.ok)throw new Error((await r.text()).slice(0,80)||("HTTP "+r.status));const j=await r.json();
+        INS[k]={t:Date.now(),na:j.na?1:0,a:(Array.isArray(j.t)?j.t:[]).filter(x=>x&&Number.isFinite(x.d)&&(x.c==="P"||x.c==="S")&&x.q>0&&x.p>0).slice(0,40).map(x=>({d:x.d,n:String(x.n||"").slice(0,60),r:String(x.r||"").slice(0,60),o:x.o?1:0,c:x.c,q:x.q,p:x.p,cu:/^[A-Z]{3}$/.test(String(x.cu||""))?x.cu:"USD",u:/^https:\/\/(www\.sec\.gov|www\.fsma\.be)\//.test(String(x.u||""))?x.u:""}))};
+        if(be){const c=INS[k];c.nn=nName(k);c.id=fm[k]||"";if(j.m)c.m=String(j.m).slice(0,60);if(Array.isArray(j.amb))c.amb=j.amb.slice(0,6).filter(e=>Array.isArray(e)&&/^\d{1,8}$/.test(e[0])).map(e=>[e[0],String(e[1]).slice(0,60)]);if(Array.isArray(j.ot))c.ot=j.ot.slice(0,5).map(x=>String(x).slice(0,40));if(j.bad>0)c.bad=Math.min(99,+j.bad||0)}}
+      catch(e){INS[k]={t:Date.now(),er:String(e&&e.message||"mislukt").slice(0,80)}}}}));
+    Object.keys(INS).forEach(k=>{if(!sy.includes(k))delete INS[k]});insSave();
+  }finally{insBusy=false;draw()}
+}
+function insOf(k){
+  const c=INS[String(k).toUpperCase()];if(!c||c.er||!c.a)return null;
+  const cut=Date.now()-30*864e5,a=c.a.filter(x=>x.d*1000>=cut);if(!a.length)return null;
+  const B=a.filter(x=>x.c==="P"),Sl=a.filter(x=>x.c==="S"),val=l=>sum(l,x=>x.q*x.p),nb=new Set(B.map(x=>x.n)).size,ns=new Set(Sl.map(x=>x.n)).size,bv=val(B),sv=val(Sl);
+  const lv=(bv>=1e5||(nb>=2&&bv>=5e4))?"high":(bv>=25000||sv>=250000)?"relevant":(bv>=5000||sv>=5000)?"nice":null;
+  if(!lv)return null;
+  return{lv,a:a.sort((x,y)=>y.d-x.d),nb,ns,bv,sv,cu:a[0].cu||"USD",last:Math.max(...a.map(x=>x.d))*1000,dir:bv>=sv?"up":"dn"};
+}
+const insBdg=k=>{if(!S.proxy)return"";const o=insOf(k);if(!o||o.lv==="nice")return"";const up=o.dir==="up",n=up?o.nb:o.ns;return ` <span class="nbg ${up?"ib":"is"} sm2" data-a="ins-open" data-v="${esc(String(k).toUpperCase())}" title="${up?"Insiders kochten":"Insiders verkochten"} (laatste 30 dagen)" aria-label="${up?"Insiders kochten":"Insiders verkochten"}, toon details">${up?"▲":"▼"} ${n}</span>`};
+function insBlockH(){
+  if(!S.proxy)return"";
+  const sy=insSyms();if(!sy.length)return"";
+  const open=S.ins===true,got=sy.filter(k=>INS[k]&&!INS[k].er),errs=sy.filter(k=>INS[k]&&INS[k].er);
+  const rows=sy.map(k=>({k,o:insOf(k)})).filter(x=>x.o&&x.o.lv!=="nice").sort((a,b)=>(a.o.lv===b.o.lv?0:a.o.lv==="high"?-1:1)||b.o.last-a.o.last);
+  const hi=rows.filter(x=>x.o.lv==="high").length,rel=rows.length-hi;
+  let h=`<div class="nb"><div class="nbh" data-a="inst"><span>Insiders</span><small>laatste 30 dagen</small>`;
+  if(!open){
+    if(!got.length)h+=`<small>${errs.length?"niet beschikbaar":"wordt geladen…"}</small>`;
+    else if(!rows.length)h+=`<small>${sy.some(k=>insBe(k)&&INS[k]&&!INS[k].er&&(INS[k].na||(INS[k].amb&&INS[k].amb.length)))?"koppeling nodig":"niets bijzonders"}</small>`;
+    else h+=(hi?`<span class="nbg nh" style="cursor:inherit">${hi} impactvol</span>`:"")+(rel?`<span class="nbg nr" style="cursor:inherit">${rel} relevant</span>`:"");
+  }
+  h+=`<span class="nbc">${open?"▾":"▸"}</span></div>`;
+  if(open){
+    if(!got.length)h+=`<div class="m" style="font-size:13px;padding:6px 0">${errs.length?"Insiders niet beschikbaar: "+esc(INS[errs[0]].er):"Insiders worden geladen…"}</div>`;
+    else{
+      rows.forEach(r=>{const o=r.o,x=U.insx===r.k,up=o.dir==="up",n=up?o.nb:o.ns;
+        h+=`<div class="nbr" data-a="insx" data-v="${esc(r.k)}"><div>${esc(nName(r.k))}<br><small>${n} ${n===1?"insider":"insiders"} ${up?"kocht"+(n===1?"":"en"):"verkocht"+(n===1?"":"en")} · ${money(up?o.bv:o.sv,o.cu)} · laatste ${esc(dayFmt(o.last))}</small></div><span class="nbg ${NCL[o.lv]}" style="cursor:inherit">${NIMP[o.lv]}</span></div>`;
+        if(x)h+=`<div style="padding:2px 0 8px 10px">${o.a.map(t=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid var(--b)"><span style="display:inline-block;min-width:46px">${esc(dayFmt(t.d*1000))}</span>${esc(t.n)} <span class="m">(${esc(t.r)})</span> · <b class="${t.c==="P"?"up":"dn"}">${t.c==="P"?"Koop":"Verkoop"} ${money(t.q*t.p,t.cu)}</b> <span class="m">${nm(t.q,0)} × ${curS(t.cu)}${nm(t.p,t.p<1?3:2)}</span>${t.u?` · <a href="${esc(t.u)}" target="_blank" rel="noopener">${/fsma\.be/.test(t.u)?"FSMA":"SEC"}</a>`:""}</div>`).join("")}</div>`});
+      if(!rows.length)h+=`<div class="m" style="font-size:13px;padding:6px 0">Niets bijzonders in de laatste 30 dagen.</div>`;
+      const need=sy.filter(k=>insBe(k)&&INS[k]&&!INS[k].er&&(INS[k].na||(INS[k].amb&&INS[k].amb.length))),fm=S.fsm||{},linked=sy.filter(k=>insBe(k)&&fm[k]&&INS[k]&&!INS[k].er&&!INS[k].na);
+      if(need.length&&!FSL&&!need.every(k=>INS[k].amb&&INS[k].amb.length))loadFsl();
+      need.forEach(k=>{const c=INS[k],opts=(c.amb&&c.amb.length?c.amb:(FSL||[]));
+        h+=`<div class="m" style="font-size:13px;padding:6px 0;border-top:1px solid var(--b)">${esc(nName(k))}: ${c.amb&&c.amb.length?"meerdere FSMA-namen mogelijk":"geen FSMA-naam gevonden"}. Kies de juiste:<br>${opts.length?`<select data-a="fsm" data-v="${esc(k)}" aria-label="FSMA-naam voor ${esc(nName(k))}" style="max-width:100%;margin-top:4px"><option value="">kies FSMA-naam…</option>${opts.map(e=>`<option value="${esc(e[0])}">${esc(e[1])}</option>`).join("")}</select>`:"<small>lijst wordt geladen…</small>"}</div>`});
+      linked.forEach(k=>{h+=`<div class="m" style="font-size:12px;padding:3px 0">${esc(nName(k))}: gekoppeld aan FSMA-naam ${esc(INS[k].m||"")} · <a href="#" data-a="fsmx" data-v="${esc(k)}">ongedaan maken</a></div>`});
+      const ot=[...new Set(sy.filter(k=>insBe(k)&&INS[k]&&INS[k].ot).flatMap(k=>INS[k].ot))].slice(0,6),bd=sum(sy.filter(k=>insBe(k)&&INS[k]&&INS[k].bad),k=>INS[k].bad);
+      h+=`<div class="foot" style="margin:6px 0 0">Gegevens van de SEC (formulier 4) voor Amerikaanse aandelen en van de FSMA (meldingen van leidinggevenden) voor Belgische aandelen (.BR). Alleen echte aankopen en verkopen van aandelen. Impactvol: aankoop boven 100.000 (in de munt van de transactie) of meerdere insiders. Relevant: aankoop boven 25.000 of verkoop boven 250.000. Andere Europese beurzen volgen later. Geen beleggingsadvies.${ot.length?" · FSMA-soorten overgeslagen: "+esc(ot.join(", ")):""}${bd?" · "+bd+" FSMA-pagina(’s) niet leesbaar":""}${errs.length?" · "+errs.length+" van "+sy.length+" symbolen niet beschikbaar ("+esc(INS[errs[0]].er)+")":""}</div>`;
+    }
+  }
+  return h+"</div>";
+}
+function dayStripH(l){
+  const a=l.filter(i=>i.tr&&Number.isFinite(i.d)&&i.d!==0&&!i.man&&i.k!=="CASH").sort((x,y)=>y.d-x.d);if(a.length<3)return"";
+  const mx=Math.max(...a.map(i=>Math.abs(i.d))),b=a.map(i=>{const hh=Math.max(2,Math.round(Math.abs(i.d)/mx*40));return `<i title="${esc(i.nm)}: ${es(i.d,0)}"><b class="${i.d>0?"u":"d"}" style="${i.d>0?"bottom:42px":"top:43px"};height:${hh}px"></b></i>`}).join("");
+  return `<div class="dst" role="img" aria-label="Bijdrage per aandeel aan het resultaat van vandaag">${b}</div><div class="lbl" style="font-size:11px">Per aandeel: grootste winst links, grootste verlies rechts. Hoogste: ${esc(a[0].nm)} ${es(a[0].d,0)}.</div>`;
+}
 async function loadCal(){
   if(!S.proxy||calBusy)return;
   const sy=calSyms(),now=Date.now(),todo=sy.filter(k=>{const c=CAL[k];return !c||!Number.isFinite(c.t)||(c.er||c.v!==2?now-c.t>36e5:now-c.t>432e5)});
@@ -1100,8 +1171,8 @@ function portOverH(){
   tn.cost=sum(tn.ok.filter(i=>i.g!=null&&i.p.qty>0),i=>i.p.paid);
   const tb=oi.length?tn:ta;
   const top=`<div class="sec" style="margin-top:6px;"><span>Dagwinnaars en -verliezers per valuta</span></div>${top3H(gs)}`;let h="";
-  h+=`<div class="big"><div class="lbl">Winst/verlies vandaag (in euro en %)</div><div style="display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 40px;"><div class="x ${cl(tb.sd)}">${A.length?es(tb.sd,2):"–"}</div>${tb.ok.some(i=>i.tr)?`<div class="x ${cl(tb.sd)}">${pc(tb.sv-tb.sd?tb.sd/(tb.sv-tb.sd)*100:0)}</div>`:""}</div>${tb.ok.some(i=>i.tr)?`<div class="lbl">Koers ${es(tb.sk,2)} · Valuta ${es(tb.sf,2)}</div>`:""}${S.showVal&&tb.sv?`<div class="lbl">Waarde portefeuille: ${eur(tb.sv)}</div>`:""}${tb.nt?`<div class="lbl">${tb.nt} ${tb.nt===1?"aandeel":"aandelen"} zonder handel vandaag niet meegeteld</div>`:""}${tb.hasG&&tb.cost?`<div class="lbl">Sinds aankoop: ${es(tb.stt,0)} (${sg(tb.stt/tb.cost*100,1)}%)</div>`:""}${fxMiss?'<div class="warn">Wisselkoers ontbreekt bij sommige aandelen</div>':""}</div>`;
-  h+=calBlockH();h+=newsBlockH();h+=top;
+  h+=`<div class="big"><div class="lbl">Winst/verlies vandaag (in euro en %)</div><div style="display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 40px;"><div class="x ${cl(tb.sd)}">${A.length?es(tb.sd,2):"–"}</div>${tb.ok.some(i=>i.tr)?`<div class="x ${cl(tb.sd)}">${pc(tb.sv-tb.sd?tb.sd/(tb.sv-tb.sd)*100:0)}</div>`:""}</div>${tb.ok.some(i=>i.tr)?`<div class="lbl">Koers ${es(tb.sk,2)} · Valuta ${es(tb.sf,2)}</div>`:""}${dayStripH(tb.ok)}${S.showVal&&tb.sv?`<div class="lbl">Waarde portefeuille: ${eur(tb.sv)}</div>`:""}${tb.nt?`<div class="lbl">${tb.nt} ${tb.nt===1?"aandeel":"aandelen"} zonder handel vandaag niet meegeteld</div>`:""}${tb.hasG&&tb.cost?`<div class="lbl">Sinds aankoop: ${es(tb.stt,0)} (${sg(tb.stt/tb.cost*100,1)}%)</div>`:""}${fxMiss?'<div class="warn">Wisselkoers ontbreekt bij sommige aandelen</div>':""}</div>`;
+  h+=calBlockH();h+=insBlockH();h+=newsBlockH();h+=top;
   if(LM()<1)h+=`<div style="margin:0 2px 8px;"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button> ${listInfoH()}</div>`;
   h+=`<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label>`;
   if(WD()&&A.length)return `<div class="ov3${oi.length?"":" o2"}"><div>${h}<div class="foot">${esc(U.stMsg)} · tik op een valuta om in of uit te klappen</div></div><div>${tableH(gs,ta,oi,tn,"s")}</div>${oi.length?`<div>${tableH(gs,ta,oi,tn,"o")}</div>`:""}</div>`;
@@ -1866,7 +1937,7 @@ function settingsH(){
   `<b>Excel:</b> de app leest een Excel-bestand dat je zelf kiest op dit toestel, en alleen wanneer je op Lijst bijwerken tikt. Hij kan er niets in schrijven. Voor het lezen gebruikt hij een eigen bibliotheek (lokaal bestand, niet extern). De app heeft geen toegang tot je OneDrive en je hoeft niet in te loggen.<br>`+
   `<b>Delen van het waardeverloop (optioneel):</b> alleen als je dit aanzet, vraagt de app Microsoft om toegang tot zijn eigen appmap in je OneDrive (<i>Apps</i>), met twee bestanden: je dagtotalen en je bewaarde simulaties, en om je accountnaam te lezen. De rest van je OneDrive blijft buiten bereik. Je kunt die toegang op elk moment intrekken op de pagina voor apps en toestemmingen van je Microsoft-account.<br>`+
   `<b>Opgeslagen op dit toestel:</b> je lijst, instellingen en dagtotalen, en alleen bij delen ook de inlogsleutels van Microsoft, staan in de opslag van deze browser. Op een computer onthoudt de browser ook welk bestand je koos (een verwijzing, geen kopie). De code van 9 cijfers beschermt het scherm van de app, niet die opslag. Vergrendel dus je toestel.<br>`+
-  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo en Beursduivel zitten daarachter). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.<br><b>Nieuws (optioneel):</b> alleen als je het adres van een nieuws-Worker invult. Die Worker krijgt alleen aandeelsymbolen en bedrijfsnamen (nooit aantallen, prijzen of opties), haalt nieuws op bij Yahoo Finance, SEC EDGAR en de RSS-feeds van De Tijd (krijgt daarvoor ook de bedrijfsnamen, alleen om irrelevante berichten te filteren) en beoordeelt het met vaste regels. Alleen als je in die Worker ook een Anthropic-sleutel zet, laat hij Claude (Anthropic) titel en korte tekst beoordelen. De toegangssleutel staat in de opslag van deze browser, net als die van de koersen-Worker.</div>`+
+  `<b>Externe diensten:</b> je eigen koersen-doorgever (Cloudflare Worker, krijgt alleen aandeelsymbolen; Yahoo, Beursduivel en voor insiders de SEC op sec.gov en voor Belgische insiders de FSMA op www.fsma.be zitten daarachter; voor de FSMA krijgt de Worker ook de bedrijfsnaam van je Belgische aandelen). Alleen bij delen ook Microsoft Graph en de inlogbibliotheek van Microsoft (lokaal bestand). Geen andere servers of CDN's.<br><b>Nieuws (optioneel):</b> alleen als je het adres van een nieuws-Worker invult. Die Worker krijgt alleen aandeelsymbolen en bedrijfsnamen (nooit aantallen, prijzen of opties), haalt nieuws op bij Yahoo Finance, SEC EDGAR en de RSS-feeds van De Tijd (krijgt daarvoor ook de bedrijfsnamen, alleen om irrelevante berichten te filteren) en beoordeelt het met vaste regels. Alleen als je in die Worker ook een Anthropic-sleutel zet, laat hij Claude (Anthropic) titel en korte tekst beoordelen. De toegangssleutel staat in de opslag van deze browser, net als die van de koersen-Worker.</div>`+
   `<div class="sec">Nieuws (optioneel)</div><div class="stg"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-a="nsh"${S.nshow!==false?" checked":""}> Nieuws tonen</label></div><div class="m" style="font-size:12px;margin:6px 0">Adres van je eigen nieuws-Worker (apart van de koersen-Worker). Leeg laten = geen nieuws. Zonder Anthropic-sleutel in de Worker beoordeelt hij gratis met vaste regels.</div><input type="url" id="nurl" placeholder="https://…workers.dev" value="${esc(S.nurl||"")}" style="width:100%"><div class="m" style="font-size:12px;margin:8px 0 6px;">Toegangssleutel van de nieuws-Worker</div><input type="password" id="nkey" autocomplete="off" placeholder="sleutel" value="${esc(S.nkey||"")}" style="width:100%"><div style="margin-top:8px;"><button class="sm" data-a="sn">Opslaan</button> <small>${esc(U.ncMsg||"")}${S.nurl&&NWerr?" Laatste poging mislukt: "+esc(NWerr):S.nurl&&NW&&NW.upd?" Nieuws van "+new Date(NW.upd).toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"}):""}</small></div>`+
   `<div class="sec">Gegevens</div><div class="stg"><div>Alle bewaarde gegevens wissen<br><span class="lbl">Instellingen, code en waardeverloop verdwijnen</span></div><button class="sm ghost" data-a="wipe">Wissen</button></div><div class="sec">Over</div><div class="stg"><div>Versie<br><span class="lbl">Noteer dit nummer bij vragen of problemen</span></div><div style="font-variant-numeric:tabular-nums" data-a="vtap">${VER}</div></div><div class="m" style="font-size:11px;margin:8px 2px 0">© 2026 Wouter Janssens · alle rechten voorbehouden. Niet kopiëren, aanpassen of verspreiden zonder toestemming. Contact: <a href="mailto:wj.apps.store@gmail.com">wj.apps.store@gmail.com</a></div></div>`;
 }
@@ -1931,7 +2002,7 @@ const root=$("ph");
 root.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.getAttribute("data-a"),v=t.getAttribute("data-v");
-  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="totr"||a==="eur"||a==="simf")return;
+  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="totr"||a==="eur"||a==="simf"||a==="fsm")return;
   if(a==="bio"){bioUnlock(true);return}
   if(a==="key"){key(v);return}
   if(a==="del"){U.code.pop();render();return}
@@ -1985,6 +2056,10 @@ root.addEventListener("click",e=>{
   else if(a==="sync"){loadExcel(false).then(ok=>{if(ok)refresh()});return}
   else if(a==="nws"){S.nc=newsOpen();save();render();return}
   else if(a==="calt"){S.cal=S.cal!==true;save();render();return}
+  else if(a==="inst"){S.ins=S.ins!==true;save();render();return}
+  else if(a==="insx"){U.insx=U.insx===v?"":v;render();return}
+  else if(a==="fsmx"){e.preventDefault();if(S.fsm){delete S.fsm[String(v||"")];save()}delete INS[String(v||"")];insSave();render();loadIns();return}
+  else if(a==="ins-open"){S.ins=true;U.insx=String(v||"").toUpperCase();save();window.scrollTo(0,0);render();return}
   else if(a==="nws-rd"){U.nrd=true;U.nsym=String(v||"").toUpperCase();U.scr="news";window.scrollTo(0,0);render();return}
   else if(a==="nws-open"){U.nsym=String(v||"").toUpperCase();U.scr="news";window.scrollTo(0,0);render();return}
   else if(a==="nback"){U.scr="app";render();return}
@@ -2015,6 +2090,7 @@ root.addEventListener("click",e=>{
 root.addEventListener("change",e=>{
   const a=e.target.getAttribute("data-a");
   if(a==="simf"){simSet(e.target);return}
+  if(a==="fsm"){const k=String(e.target.getAttribute("data-v")||"").toUpperCase(),id=e.target.value;if(k&&/^\d{1,8}$/.test(id)){S.fsm=S.fsm||{};S.fsm[k]=id;save();delete INS[k];insSave();render();loadIns()}return}
   if(a==="sv"){S.showVal=e.target.checked;save();render()}
   else if(a==="nsh"){S.nshow=e.target.checked;save();if(S.nshow){NWt=0;loadNews(true)}render()}
   if(a==="totd"){S.totd=e.target.checked;save();render()}
