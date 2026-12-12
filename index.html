@@ -118,7 +118,7 @@ input[type=text],input[type=url],input[type=date],select{font:inherit;padding:9p
 .ixr{display:grid;grid-template-columns:minmax(0,1fr) 62px 96px;gap:6px;padding:6px 2px;border-bottom:1px solid var(--b);font-size:12px;align-items:center}.ixr>div:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
 .tg{font-size:10.5px;padding:1px 6px;border-radius:10px;background:transparent;color:var(--mut);border:1px solid var(--b2);white-space:nowrap}
 .bn{background:rgba(245,158,11,.16);border:1px solid #f59e0b;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
-.opw{margin:0}.ocp{padding:8px 2px 10px}.ocp svg{width:100%;max-width:560px;height:auto;display:block}.ocl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mut);margin:4px 0}.ocl i{display:inline-block;width:14px;border-top:2px solid;vertical-align:3px;margin-right:3px}.ocn{font-size:11px;color:var(--mut);margin-top:4px}@media (min-width:900px){.opw.lp{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1fr);gap:16px;align-items:start}.opw.lp .ocp{border-bottom:1px solid var(--b);padding-top:10px}}
+.opw{margin:0}.ocp{padding:8px 2px 10px}.ocp svg{width:100%;max-width:560px;height:auto;display:block}.ocl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mut);margin:4px 0}.ocl i{display:inline-block;width:14px;border-top:2px solid;vertical-align:3px;margin-right:3px}.ocn{font-size:11px;color:var(--mut);margin-top:4px}.ocr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--mut)}.ocr label{min-width:104px}.ocr b{font-weight:600;color:var(--tx)}.ocr input[type=range]{flex:1;min-width:0}.ocr button{flex:0 0 auto}.opw.lp{display:grid;grid-template-columns:minmax(0,772px) minmax(340px,1fr);gap:24px;align-items:start}.opw.lp .ocp{border-bottom:1px solid var(--b);padding-top:10px}.opw.lp .ocp{max-width:640px}.opw.lp .ocp svg{max-width:600px}.body.ocw>*:not(.opw){max-width:772px}#ph.m1.ocx{max-width:none}.m2 .body.nar.ocw{max-width:1700px}
 .sx2{margin-top:8px;padding:8px;background:var(--b);border-radius:8px}.sxh{font-size:11px;font-weight:600;color:var(--mut);margin-bottom:2px}
 .vb{padding:6px 10px;margin-bottom:8px;background:var(--b);border-radius:6px;font-size:12.5px}.vb.now{outline:2px solid var(--p)}.vb ul{margin:4px 0 2px;padding-left:16px}.vbh{font-size:13px}.nowt{background:var(--p);color:#fff;border-radius:8px;padding:0 6px;font-size:10.5px}
 .op{padding:10px 2px;border-bottom:1px solid var(--b)}
@@ -291,6 +291,7 @@ const parseDate=t=>{
   return "";
 };
 const LM=()=>innerWidth>=1500?2:innerWidth>=900?1:0,WD=()=>LM()===2;
+const ocWide=()=>U.tab===3&&!U.sm&&!U.of&&!U.ot&&innerWidth>=1250;
 const parseNum=t=>{
   if(typeof t==="number")return t;
   if(t==null)return 0;
@@ -845,7 +846,7 @@ function items(){
     return it;
   });
 }
-const VER="2.27.0 · 12 dec 2026";
+const VER="2.27.1 · 12 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1604,9 +1605,9 @@ const fS=v=>v==null?"":String(v).replace(".",",");
 
 const niceTicks=(lo,hi,n)=>{const span=hi-lo||1,raw=span/n,pw=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pw,st=(f<1.5?1:f<3?2:f<7?5:10)*pw,out=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+st*1e-6;v+=st)out.push(Math.round(v/st)*st);return out};
 const kfmt=(v,c)=>{const a=Math.abs(v);return(v<0?"−":"")+c+(a>=1e6?nm(a/1e6,1)+" mln":a>=1e4?nm(a/1e3,0)+"k":a>=1e3?nm(a/1e3,1)+"k":nm(a,0))};
-function optChartH(sp){
+const OCSP={};
+function optChartInner(sp){
   const st=(U.och=U.och||{})[sp.key]||(U.och[sp.key]={}),mode=st.m==="p"?"p":"w",cp=sp.cp,K0=sp.K0,n=sp.n,sold=!!sp.sold,paid=sp.paid,u=sp.u,tgs=sp.tgs||[],exp=sp.exp,c=sp.c,now=new Date(),call=cp==="C";
-  if(!(n>0)||!(paid>0)||!(K0>0))return "";
   const prem=paid/n,be=call?K0+prem:K0-prem,hasDt=!!(sp.dt&&sp.dt>now&&sp.dt<exp&&sp.vol>0),Tdt=hasDt?(exp-sp.dt)/31557600000:0;
   const ex=x=>(call?Math.max(x-K0,0):Math.max(K0-x,0))*n,es=x=>bsPrice(cp,x,K0,Tdt,sp.r,sp.vol)*n,yv=v=>mode==="p"?(sold?paid-v:v-paid):v;
   const raw=Math.max(K0*1.6,Math.max(0,...tgs.map(t=>t[1]))*1.08,u>0?u*1.25:0,be*1.15),tx=niceTicks(0,raw,5),xmax=tx[tx.length-1]||raw;
@@ -1624,16 +1625,24 @@ function optChartH(sp){
   if(u>0&&u<=xmax){g+=`<line x1="${f1(px(u))}" x2="${f1(px(u))}" y1="${mt}" y2="${H-mb}" stroke="var(--mut)" stroke-width="1"/><text x="${f1(px(u)+(px(u)>W*.75?-4:4))}" y="${mt+9}" font-size="10" text-anchor="${px(u)>W*.75?"end":"start"}" fill="var(--mut)">nu ${c}${nm(u,2)}</text>`}
   g+=`<polyline points="${pts(A)}" fill="none" stroke="#8a8f98" stroke-width="2" stroke-linejoin="round"/>`;
   if(hasDt)g+=`<polyline points="${pts(B)}" fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"/>`;
-  if(be>0&&be<=xmax){const by=py(ref);g+=`<circle cx="${f1(px(be))}" cy="${f1(by)}" r="3.5" fill="var(--mut)"/><text x="${f1(px(be))}" y="${f1(by+(mode==="p"?(call?-7:-7):-7))}" font-size="10" text-anchor="${px(be)>W*.8?"end":px(be)<ml+40?"start":"middle"}" fill="var(--mut)">break-even ${c}${nm(be,2)}</text>`}
+  if(be>0&&be<=xmax){const by=py(ref);g+=`<circle cx="${f1(px(be))}" cy="${f1(by)}" r="3.5" fill="var(--mut)"/><text x="${f1(px(be))}" y="${f1(by-7)}" font-size="10" text-anchor="${px(be)>W*.8?"end":px(be)<ml+40?"start":"middle"}" fill="var(--mut)">break-even ${c}${nm(be,2)}</text>`}
   tv.forEach(t=>{if(t.K>xmax)return;const X=px(t.K),Y=py(t.v);g+=`<circle cx="${f1(X)}" cy="${f1(Y)}" r="4.5" fill="${hasDt?"var(--p)":"#8a8f98"}" stroke="var(--bg)" stroke-width="1.5"><title>${esc(t.l)} ${c}${nm(t.K,t.K%1?2:0)}: ${mode==="p"?"W/V ":"waarde "}${kfmt(t.v,c)}</title></circle><text x="${f1(X)}" y="${f1(Y-8)}" font-size="10" text-anchor="${X>W*.82?"end":"middle"}" fill="var(--tx)">${esc(t.l)} ${c}${nm(t.K,t.K%1?2:0)}</text>`});
-  const vl=sold?"Terugkoopkost":"Waarde",pl=sold?"Ontvangen":"Betaald",ds=d=>d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();
+  const pl=sold?"Ontvangen":"Betaald",ds=d=>d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear(),vl=sold?"Terugkoopkost":"Waarde";
   const mxL=sold?(call?null:K0*n-paid):paid,mxG=sold?paid:(call?null:K0*n-paid),fm=v=>v==null?"onbeperkt":c+nm(v,0);
-  let h=`<div class="ocp"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sxh" style="margin:0">Uitkomst bij de koers van het aandeel</div><div class="seg" style="display:inline-flex"><button data-a="ocm" data-k="${esc(sp.key)}" data-v="w" class="${mode==="w"?"on":""}">${vl}</button><button data-a="ocm" data-k="${esc(sp.key)}" data-v="p" class="${mode==="p"?"on":""}">Winst en verlies</button></div></div>`;
-  h+=`<div class="ocl"><span><i style="border-color:#8a8f98"></i>Op de vervaldag, ${ds(exp)}</span>${hasDt?`<span><i style="border-color:var(--p)"></i>Op ${ds(sp.dt)} (geschat)</span>`:""}<span><i style="border-color:var(--or);border-top-style:dashed"></i>${mode==="p"?"Nul (break-even)":pl}</span>${mode==="p"?`<span style="color:var(--up)">■ winst</span><span style="color:var(--dn)">■ verlies</span>`:""}</div>`;
+  let h=`<div class="ocl"><span><i style="border-color:#8a8f98"></i>Op de vervaldag, ${ds(exp)}</span>${hasDt?`<span><i style="border-color:var(--p)"></i>Op ${ds(sp.dt)} (geschat)</span>`:""}<span><i style="border-color:var(--or);border-top-style:dashed"></i>${mode==="p"?"Nul (break-even)":pl}</span>${mode==="p"?`<span style="color:var(--up)">■ winst</span><span style="color:var(--dn)">■ verlies</span>`:""}</div>`;
   h+=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode==="p"?"Winst en verlies":vl} van de optie bij verschillende koersen van het aandeel">${g}</svg>`;
-  if(sp.ctl)h+=`<div class="g4" style="margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><small>Volatiliteit % (leeg = schatting)</small><input type="text" inputmode="decimal" data-a="ocf" data-k="${esc(sp.key)}" data-f="vol" value="${st.vol>0?esc(fS(st.vol)):""}" placeholder="${sp.ivA?nm(sp.ivA*100,0):""}" style="width:100%"></div><div><small>Datum</small><input type="date" data-a="ocf" data-k="${esc(sp.key)}" data-f="dt" value="${esc(sp.dtStr||"")}" style="width:100%"></div></div>`;
-  h+=`<div class="ocn">Max verlies <b>${fm(mxL)}</b> · Max winst <b>${fm(mxG)}</b> · Break-even bij afloop <b>${c}${nm(be,2)}</b>.${!hasDt?(sp.vol>0?" Kies een datum vóór de vervaldag voor de geschatte lijn.":" Volatiliteit niet te schatten: vul ze in voor de geschatte lijn."):" De geschatte lijn is Black-Scholes met je volatiliteit en rente, geen koers van je broker."}${sold&&call?" Bij een verkochte call is het verlies bij stijgend aandeel onbeperkt.":""}</div></div>`;
+  h+=`<div class="ocn">Max verlies <b>${fm(mxL)}</b> · Max winst <b>${fm(mxG)}</b> · Break-even bij afloop <b>${c}${nm(be,2)}</b>.${!hasDt?(sp.vol>0?" Kies een datum vóór de vervaldag voor de geschatte lijn.":" Volatiliteit niet te schatten: verschuif het schuifje voor de geschatte lijn."):" De geschatte lijn is Black-Scholes met je volatiliteit en rente, geen koers van je broker."}${sold&&call?" Bij een verkochte call is het verlies bij stijgend aandeel onbeperkt.":""}</div>`;
   return h;
+}
+function optChartH(sp){
+  const st=(U.och=U.och||{})[sp.key]||(U.och[sp.key]={}),mode=st.m==="p"?"p":"w",sold=!!sp.sold,k=esc(sp.key);
+  if(!(sp.n>0)||!(sp.paid>0)||!(sp.K0>0))return "";
+  OCSP[sp.key]=sp;
+  let h=`<div class="ocp"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sxh" style="margin:0">Uitkomst bij de koers van het aandeel</div><div class="seg" style="display:inline-flex"><button data-a="ocm" data-k="${k}" data-v="w" class="${mode==="w"?"on":""}">${sold?"Terugkoopkost":"Waarde"}</button><button data-a="ocm" data-k="${k}" data-v="p" class="${mode==="p"?"on":""}">Winst en verlies</button></div></div>`;
+  h+=`<div class="ocv" data-k="${k}">${optChartInner(sp)}</div>`;
+  if(sp.ctl){const vp=st.vol>0?st.vol:(sp.ivA?Math.round(sp.ivA*100):60),set=st.vol>0||sp.ivA>0;
+    h+=`<div class="ocr"><label>Volatiliteit <b class="ocvv" data-k="${k}">${set?nm(vp,0)+"%":"–"}</b></label><input type="range" min="20" max="200" step="5" value="${Math.min(200,Math.max(20,vp))}" data-a="ocs" data-k="${k}" aria-label="Volatiliteit in procent"><button class="sm" data-a="ocr" data-k="${k}"${st.vol>0?"":" style=\"visibility:hidden\""}>Schatting</button></div><div class="g4" style="margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><small>Datum</small><input type="date" data-a="ocf" data-k="${k}" data-f="dt" value="${esc(sp.dtStr||"")}" style="width:100%"></div><div></div></div>`}
+  return h+`</div>`;
 }
 async function simLoad(){
   const s=U.sim,o=optInfo(s.sym);
@@ -1768,7 +1777,7 @@ function optH(){
     if(!o)return "";const p=i.p,fx=i.cur==="EUR"?1:(FXQ[i.cur]||{}).now;if(!fx)return "";
     const sh=p.qty<0,n=Math.abs(p.qty)*100,prem=(sh&&p.buy>0)?p.buy:p.paid*fx/n,paid=prem*n,u=UQ[o.root],exp=new Date(o.y,o.mo-1,o.d,22),now=new Date();
     if(!(paid>0)||exp<=now)return "";
-    const st=(U.och=U.och||{})[i.k]||(U.och[i.k]={}),lp=LM()>=1;
+    const st=(U.och=U.och||{})[i.k]||(U.och[i.k]={}),lp=ocWide();
     if(!lp&&!st.open)return `<div class="scl" data-a="ocg" data-v="${esc(i.k)}"><span>▸ Uitkomstgrafiek</span><small>tik om te openen</small></div>`;
     const r=.04,T0=Math.max((exp-now)/31557600000,0),q=Q[i.k],mkt=q&&!q.err&&q.c!=null?q.c:null,ivA=u>0&&mkt>0?impVol(o.cp,u,o.strike,T0,r,mkt):null,vol=st.vol>0?st.vol/100:ivA;
     let dtStr=st.dt;if(!dtStr){const m=new Date(now.getTime()+(exp-now)/2);dtStr=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")+"-"+String(m.getDate()).padStart(2,"0")}
@@ -1776,7 +1785,7 @@ function optH(){
     const html=optChartH({key:i.k,cp:o.cp,K0:o.strike,n,sold:sh,paid,u,tgs:ts,exp,dt:isNaN(dt)?null:dt,vol,r,c:cs(i.cur),ctl:true,ivA,dtStr});
     return (lp?"":`<div class="scl" data-a="ocg" data-v="${esc(i.k)}"><span>▾ Uitkomstgrafiek</span><small>tik om te sluiten</small></div>`)+html;
   };
-  const card=x=>{const core=card0(x),ch=cardChart(x);return ch?`<div class="opw${LM()>=1?" lp":""}">${core}${LM()>=1?ch:`<div>${ch}</div>`}</div>`:core};
+  const card=x=>{const core=card0(x),ch=cardChart(x),w=ocWide();return ch?`<div class="opw${w?" lp":""}">${core}${w?ch:`<div>${ch}</div>`}</div>`:core};
   const ta=oagg(its);
   h+=`<div class="op tb"><div class="t1"><div>Totaal ${sold?"verkochte":"gekochte"} ${P?"puts":"calls"}</div>${S.showVal&&ta.ok.length?`<div>${evs(ta.sv)}</div>`:""}</div>${totRow(its)}${pbH(its)}</div>`;
   const ks1=["g","o","r","p"].filter(k=>rows.some(r=>covK(r.i)===k));
@@ -1814,7 +1823,7 @@ function appH(){
   const t=U.tab===0,v=U.tab===2,o=U.tab===3;
   const TT=LM()>=1,hmc=(v&&U.vm==="s"&&LM()>=1?" hm":"")+(U.tab===1&&U.view===1&&LM()>=1?" tgx":""),nar=LM()===2&&!(U.tab===0&&U.view===0)?(o&&U.sm&&U.cmpOn&&(U.cmpSel||[]).length>2?" nar cmpw":o&&U.ot&&S.totr&&!U.sm&&!U.of?" nar tow":" nar"):"",vx=(U.tab===0&&U.view===2?" vix":U.tab===0&&U.view===1?" gr":"")+hmc;
   const tb=`<div class="tabs${TT?" tt":""}"><div data-a="tab" data-v="0" class="${t?"on":""}"><b>📈</b>Aandelen</div>${av.o?`<div data-a="tab" data-v="3" class="${o?"on":""}"><b>📜</b>Opties</div>`:""}${av.v?`<div data-a="tab" data-v="2" class="${v?"on":""}"><b>🥧</b>Verdeling</div>`:""}${av.t?`<div data-a="tab" data-v="1" class="${U.tab===1?"on":""}"><b>🎯</b>Target</div>`:""}${TT?`<span class="tbr"><button data-a="sync" class="sm">⇄ Lijst bijwerken uit Excel</button>${listInfoH()}<label><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label></span>`:""}</div>`;
-  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}">${syncBanner()}${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}${av.se&&LM()===0?`<button data-a="vm" data-v="h" class="${U.vm==="h"?"on":""}">Heatmap</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
+  let h=`${TT?'<div class="stk">':""}<div class="hd"><div class="t">${t?esc(TF()):o?"Optieportefeuille":v?"Verdeling":"Target"}</div><span class="ib${busy?" spin":""}" data-a="refresh" aria-label="Koersen verversen">↻</span><span class="ib" data-a="cfg" aria-label="Instellingen">⚙</span></div>${TT?tb+"</div>":""}<div class="body${nar}${vx}${ocWide()?" ocw":""}">${syncBanner()}${testBanner()}${o?"":optBanner()}${v?(av.se||av.inp?`<div class="top">${av.se?`<button data-a="vm" data-v="s" class="${U.vm==="s"?"on":""}">Sector</button>`:""}<button data-a="vm" data-v="w" class="${U.vm==="w"?"on":""}">% Port</button>${av.inp?`<button data-a="vm" data-v="i" class="${U.vm==="i"?"on":""}">Input</button>`:""}${av.se&&LM()===0?`<button data-a="vm" data-v="h" class="${U.vm==="h"?"on":""}">Heatmap</button>`:""}</div>`:""):o?"":`<div class="top"><button data-a="view" data-v="0" class="${U.view===0?"on":""}">Overzicht</button><button data-a="view" data-v="1" class="${U.view===1?"on":""}">Grafieken</button>${t?`<button data-a="view" data-v="2" class="${U.view===2?"on":""}">VIX</button>`:""}</div>`}`;
   h+=v?verdH():o?optH():t?(U.view===0?portOverH():U.view===2?vixH():portGrafH()):(U.view===0?tgtOverH():tgtGrafH());
   return h+`</div>${TT?"":tb}`+(U.tlz?tlzH():"");
 }
@@ -2000,7 +2009,7 @@ function pickerH(){
 const THC={"":"#0b5ed7",a:"#0b1020",b:"#f3f5fb",c:"#0f172a",d:"#2b7fcc"};
 function applyTheme(){const t=S.theme||"";if(t)document.documentElement.setAttribute("data-th",t);else document.documentElement.removeAttribute("data-th");const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",THC[t]||THC[""])}
 function render(){
-  const y=window.scrollY;if(U.scr!=="app")U.tlz=false;applyTheme();$("ph").className=U.scr==="app"?"m"+LM():"";
+  const y=window.scrollY;if(U.scr!=="app")U.tlz=false;applyTheme();$("ph").className=U.scr==="app"?"m"+LM()+(ocWide()?" ocx":""):"";
   $("ph").innerHTML=U.scr==="lock"?lockH(S.bio?"Vingerafdruk of code":"Voer je code in",false):U.scr==="setup"?lockH(U.step===0?"Kies een nieuwe code":"Herhaal de code",true):U.scr==="settings"?settingsH():U.scr==="picker"?pickerH():U.scr==="news"?newsH():appH();
   const hd=document.querySelector(".stk")||document.querySelector(".hd");if(hd)document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");
   if(U.scr==="lock"&&S.bio&&!U.bt){U.bt=true;setTimeout(()=>bioUnlock(false),350)}
@@ -2051,7 +2060,7 @@ const root=$("ph");
 root.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.getAttribute("data-a"),v=t.getAttribute("data-v");
-  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="totr"||a==="eur"||a==="simf"||a==="fsm"||a==="ocf")return;
+  if(a==="sv"||a==="nsh"||a==="swp"||a==="la"||a==="rate"||a==="meth"||a==="th"||a==="scen"||a==="totd"||a==="totr"||a==="eur"||a==="simf"||a==="fsm"||a==="ocf"||a==="ocs")return;
   if(a==="bio"){bioUnlock(true);return}
   if(a==="key"){key(v);return}
   if(a==="del"){U.code.pop();render();return}
@@ -2085,6 +2094,7 @@ root.addEventListener("click",e=>{
   else if(a==="simx"){S.sims=S.sims||[];const d=S.sims.splice(+v,1)[0];if(d&&d.id){S.simdel=S.simdel||{};S.simdel[d.id]=Date.now()}U.cmpSel=[];save();if(account&&S.hon)histSync(true)}
   else if(a==="tlz"){U.tlz=true}
   else if(a==="ocm"){const k=t.getAttribute("data-k"),st=(U.och=U.och||{})[k]||(U.och[k]={});st.m=v==="p"?"p":"w";render();return}
+  else if(a==="ocr"){const k=t.getAttribute("data-k"),st=(U.och=U.och||{})[k]||(U.och[k]={});st.vol=null;render();return}
   else if(a==="ocg"){const st=(U.och=U.och||{})[v]||(U.och[v]={});st.open=!st.open;render();return}
   else if(a==="scn"){U.sco=U.sco||{};U.sco[v]=!(v in U.sco?U.sco[v]:!!S.scen)}
   else if(a==="tlv"){S.tlv=v==="q"?"q":v==="a"?"a":"b";save()}
@@ -2137,6 +2147,12 @@ root.addEventListener("click",e=>{
   else if(a==="cx"){if(confirm("Toegangscode uitzetten?")){S.lock=null;S.bio=null;S.fails=0;S.until=0}}
   else if(a==="wipe"){if(confirm("Alle bewaarde gegevens wissen? Dit kan niet ongedaan worden gemaakt.")){try{localStorage.clear();sessionStorage.clear();indexedDB.deleteDatabase("aandelen")}catch(x){}location.reload()}return}
   save();render();
+});
+root.addEventListener("input",e=>{
+  const t=e.target;if(t.getAttribute&&t.getAttribute("data-a")==="ocs"){const k=t.getAttribute("data-k"),st=(U.och=U.och||{})[k]||(U.och[k]={}),v=+t.value,sp=OCSP[k];st.vol=v;
+    document.querySelectorAll(".ocvv").forEach(x=>{if(x.getAttribute("data-k")===k)x.textContent=v+"%"});
+    document.querySelectorAll(".ocr button[data-a=ocr]").forEach(x=>{if(x.getAttribute("data-k")===k)x.style.visibility="visible"});
+    if(sp){const w=document.querySelector(".ocv[data-k=\""+k.replace(/"/g,"")+"\"]");if(w)w.innerHTML=optChartInner({...sp,vol:v/100})}}
 });
 root.addEventListener("change",e=>{
   const a=e.target.getAttribute("data-a");
@@ -2211,7 +2227,7 @@ function ensureRootGuard(){
   try{history.pushState({app:"root"},"");rootGuard=true;dlog("wachtstap toegevoegd")}catch(e){dlog("fout "+e.message)}
 }
 ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,ensureRootGuard,true));
-let lmPrev=LM();addEventListener("resize",()=>{const m=LM();if(U.scr==="app"&&(U.tlz||m!==lmPrev))render();lmPrev=m});
+let lmPrev=LM()+(ocWide()?"w":"");addEventListener("resize",()=>{const m=LM()+(ocWide()?"w":"");if(U.scr==="app"&&(U.tlz||m!==lmPrev))render();lmPrev=m});
 addEventListener("popstate",()=>{
   dlog("TERUG ontvangen");
   if(ignorePops>0){ignorePops--;return}
