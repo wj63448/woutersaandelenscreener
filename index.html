@@ -277,6 +277,11 @@ small.old{color:var(--or)}
 .nwarn{background:#fff1d6;color:#7a4a00;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:13px}
 .spl{display:block;cursor:pointer}.spl:hover svg polyline{stroke-width:2.6}
 .dv.dv2{border-bottom:1px solid var(--b);padding:6px 0}.dv2 .vl{border-bottom:0;padding:0}
+
+.gcn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.gcn button{font-size:12.5px;padding:5px 11px;border-radius:14px;background:transparent;color:var(--tx);border:1px solid var(--b2)}.gcn button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.g1{display:grid;grid-template-columns:minmax(80px,36%) 1fr 78px;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--b);font-size:13px;max-width:760px}.g1.tt{font-weight:600}.g1n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g1n small{display:block;font-size:11px;font-weight:400}.g1b{display:flex;flex-direction:column;gap:3px}.g1b i{display:block;height:8px;border-radius:2px;min-width:1px}.g1v{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;line-height:1.3}
+.g2{position:relative;width:100%;max-width:760px;margin:8px 0 4px;background:var(--bg2);border-radius:6px;overflow:hidden}.g2c{position:absolute;box-sizing:border-box;border:1px solid var(--bg);padding:3px 4px;overflow:hidden;font-size:11px;line-height:1.2;display:flex;flex-direction:column}.g2c b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g2c span{font-size:10px;opacity:.9;white-space:nowrap}.g2g{position:absolute;box-sizing:border-box;border:2px solid var(--bg);background:var(--bg2)}.g2gh{font-size:11px;font-weight:600;padding:1px 4px;color:var(--tx)}.g2l{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin:2px 0}.g2l i{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#c62828,var(--bg),#1b8a3a)}
+.g9{display:grid;gap:2px;font-size:11px;margin:6px 0;max-width:760px}.g9h{height:78px;position:relative}.g9h span{position:absolute;bottom:0;left:50%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);white-space:nowrap;max-height:78px;overflow:hidden}.g9n{display:flex;align-items:center;overflow:hidden;white-space:nowrap}.g9c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:10px;border-radius:2px;min-height:18px}.g9b{display:grid;grid-template-columns:1fr;gap:0 24px;max-width:760px}@media(min-width:700px){.g9b{grid-template-columns:1fr 1fr}}.g9l{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px solid var(--b);font-size:13px}
 </style></head><body>
 <div id="ph"></div>
 <script>
@@ -815,7 +820,7 @@ function idxH(){
 }
 async function startUp(){
   await refresh();
-  if(U.tab===0&&U.view===1){loadHist();loadIdx()}
+  loadGV();
   if(U.tab===0&&U.view===2)loadVix();
 }
 
@@ -846,7 +851,7 @@ function items(){
     return it;
   });
 }
-const VER="2.27.2 · 13 dec 2026";
+const VER="2.28.0 · 13 dec 2026";
 const MON=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
 const BDM={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12},bdPar={};
 const bdClean=t=>{const x=String(t==null?"":t).trim().replace(/^https?:\/\/(www\.)?beursduivel\.be/i,""),m=/\/?(Optie-Koers\/\d{3,12}\/[A-Za-z0-9\-]{1,80}\.aspx)/i.exec(x);return m?"/"+m[1]:""};
@@ -1266,17 +1271,224 @@ function rowsH(its){
       sp=`${yl(i,`<svg width="100%" height="30" viewBox="0 0 120 24" preserveAspectRatio="none" role="img" aria-label="Koersverloop ${esc(i.nm)}"><polyline points="${pts.join(" ")}" fill="none" stroke="${ch>=0?"var(--up)":"var(--dn)"}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`)}<div class="pc ${cl(ch)}">${sg(ch,1)}%</div>`}
     return `<div class="dv dv2"><div class="nm">${cn(i.nm)}</div><div class="ar"><div class="bar ${pos?"bu":"bd"}" style="${sb}"></div></div><div class="vl ${v==null?"":cl(v)}">${v==null?"":e?es(v,0):sg(v,1)+"%"}</div>${sp}</div>`}).join("");
 }
-function portGrafH(){
+function portVerH(){
   const its=stockItems();
   const hd=`<div class="sec" style="margin-top:6px;"><span>Verdeling</span>${seg("dm",[["a","Aandeel"],["v","Valuta"]],U.dm)}</div>`;
   if(U.dm==="v")return hd+`<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label>`+donutH(its)+curGroupsH(its);
   return hd+donutH(its)+
   (WD()?`<div class="sec"><span>Winst/verlies sinds aankoop</span>${S.showVal?seg("gm",[["e","€"],["p","%"]],U.gm):""}<span style="margin-left:auto;display:flex;align-items:center;gap:8px;">Koersverloop ${seg("per",[[0,"5 d"],[1,"1 m"],[2,"1 j"]],U.per)}</span></div>${rowsH(its)}`:
   `<div class="sec"><span>Winst/verlies sinds aankoop</span>${S.showVal?seg("gm",[["e","€"],["p","%"]],U.gm):""}</div>${gainH(its)}`+
-  `<div class="sec"><span>Koersverloop</span>${seg("per",[[0,"5 d"],[1,"1 m"],[2,"1 j"]],U.per)}</div>${sparkH(its)}`)+
-  `<div class="sec"><span>Waardeverloop</span>${seg("wp",[[0,"1 m"],[1,"3 m"],[2,"Alles"]],U.wp)}</div>${lineH()}`+
-  `<div class="sec"><span>Portefeuille tegenover indices</span>${seg("ip",[[0,"1 m"],[1,"3 m"]],U.ip)}</div>${idxH()}`;
+  `<div class="sec"><span>Koersverloop</span>${seg("per",[[0,"5 d"],[1,"1 m"],[2,"1 j"]],U.per)}</div>${sparkH(its)}`);
 }
+
+/* ---------- Grafieken: nieuwe knoppen (2.28.0) ---------- */
+const GCS=[["ver","Verdeling"],["wv","Waardeverloop"],["c1","Inleg en waarde"],["c2","Samenstelling"],["c4","Gewicht en rendement"],["c9","Correlatie"],["c10","Tegenover VIX"],["c11","Marktschok"]];
+let GD={};
+async function dq(sym){
+  const r=await pfetch("/?s="+encodeURIComponent(sym)+"&r=1y");
+  if(!r.ok)throw new Error("Fout "+r.status);
+  const j=await r.json(),res=j.chart&&j.chart.result&&j.chart.result[0];
+  if(!res)throw new Error("Geen gegevens");
+  const off=res.meta.gmtoffset||0,ts=res.timestamp||[],cl2=((res.indicators.quote||[])[0]||{}).close||[];
+  return ts.map((t,i)=>[new Date((t+off)*1000).toISOString().slice(0,10),cl2[i]]).filter(b=>b[1]!=null).sort((a,b)=>a[0]<b[0]?-1:1);
+}
+const gcSyms=()=>stockItems().filter(i=>i.v!=null&&i.k!=="CASH"&&!i.man&&i.p.qty>0);
+function gcNeed(){
+  const c=U.gc||"ver",its=gcSyms(),n=[];
+  if(c==="c9"||c==="c10"||c==="c11")its.forEach(i=>n.push(i.k));
+  if(c==="c10")its.forEach(i=>{if(i.cur&&i.cur!=="EUR")n.push("EUR"+i.cur+"=X")});
+  if(c==="c11")n.push("^GSPC");
+  return [...new Set(n)];
+}
+async function loadGC(){
+  if(!S.proxy||U.tab!==0||U.view!==1)return;
+  if((U.gc||"ver")==="c10"&&VXD===undefined)loadVix();
+  const need=gcNeed().filter(x=>GD[x]===undefined);
+  if(!need.length)return;
+  need.forEach(x=>GD[x]="…");
+  await Promise.all(need.map(async x=>{try{GD[x]=await dq(x)}catch(e){GD[x]="err"}}));
+  draw();
+}
+function loadGV(){
+  if(!(U.tab===0&&U.view===1))return;
+  const c=U.gc||"ver";
+  if(c==="ver")loadHist();else if(c==="wv")loadIdx();else loadGC();
+}
+const gcNone=t=>`<div class="m" style="padding:12px 2px;font-size:13px">${t}</div>`;
+const gcFoot=t=>`<div class="foot" style="text-align:left">${t}</div>`;
+const gcW=()=>LM()>=1?560:320,gcF=()=>LM()>=1?10.5:9;
+const gcSv=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14px;cursor:pointer;"><input type="checkbox" data-a="sv"${S.showVal?" checked":""}> Toon waarde</label>`;
+const gcSn=n=>{n=String(n).replace(/ ✎$/,"");return n.length>12?n.slice(0,11)+"…":n};
+function gcWait(syms){
+  if(!S.proxy)return gcNone("Stel bij Instellingen je koersen-doorgever in om koershistoriek op te halen.");
+  if(syms.some(x=>GD[x]===undefined||GD[x]==="…"))return gcNone("Koershistoriek wordt opgehaald…");
+  return "";
+}
+function gcTk(lo,hi,n){const r=(hi-lo)||1,s0=r/n,p=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(10));return o}
+function gcRet(bars){const m={};for(let i=1;i<bars.length;i++)if(bars[i-1][1]>0)m[bars[i][0]]=bars[i][1]/bars[i-1][1]-1;return m}
+function gcPear(a,b){const ks=Object.keys(a).filter(k=>k in b),n=ks.length;if(n<30)return null;let sa=0,sb=0;ks.forEach(k=>{sa+=a[k];sb+=b[k]});sa/=n;sb/=n;let c=0,va=0,vb=0;ks.forEach(k=>{const x=a[k]-sa,y=b[k]-sb;c+=x*y;va+=x*x;vb+=y*y});return va>0&&vb>0?c/Math.sqrt(va*vb):null}
+function gcWk(bars){const m={};bars.forEach(b=>{m[Math.floor((Date.parse(b[0])/864e5+3)/7)]=b[1]});const ks=Object.keys(m).map(Number).sort((a,b)=>a-b),o={};for(let i=1;i<ks.length;i++)if(ks[i]===ks[i-1]+1&&m[ks[i-1]]>0)o[ks[i]]=m[ks[i]]/m[ks[i-1]]-1;return o}
+function gcBeta(a,m){const ks=Object.keys(a).filter(k=>k in m),n=ks.length;if(n<20)return null;let sa=0,sm=0;ks.forEach(k=>{sa+=a[k];sm+=m[k]});sa/=n;sm/=n;let c=0,v=0;ks.forEach(k=>{c+=(a[k]-sa)*(m[k]-sm);v+=(m[k]-sm)*(m[k]-sm)});return v>0?c/v:null}
+const gcMo=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+function gcMonTicks(ds,xv,H,pb,pt,W,fs){let tk="",lx=-99;ds.forEach((d,i)=>{if(i===0||ds[i-1].slice(0,7)===d.slice(0,7))return;const x=xv(i);if(x-lx<fs*4.2||x>W-fs*2)return;lx=x;const mi=+d.slice(5,7)-1;tk+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pt}" y2="${H-pb}" stroke="var(--b2)" stroke-width="1" stroke-dasharray="2 3"/><text x="${x.toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">${gcMo[mi]+(mi===0?" "+d.slice(2,4):"")}</text>`});return tk}
+
+/* 1 · Inleg en waarde */
+function gc1H(){
+  const its=stockItems().filter(i=>i.v!=null&&i.p.paid>0&&i.p.qty>0).sort((a,b)=>b.v-a.v);
+  if(!its.length)return gcNone("Vul in je Excel het totaal betaald in € in om dit te zien.");
+  const e=S.showVal,tp=sum(its,i=>i.p.paid),tv=sum(its,i=>i.v);
+  const A=i=>e?i.p.paid:100,B=i=>e?i.v:i.v/i.p.paid*100,M=Math.max(...its.map(i=>Math.max(A(i),B(i))),e?tp:100,e?tv:tv/tp*100);
+  const row=(n,pd,v,tt,sub)=>{const a=e?pd:100,b=e?v:v/pd*100,g=v-pd,gp=g/pd*100,mm=tt?Math.max(a,b):M;
+    return `<div class="g1${tt?" tt":""}"><div class="g1n">${n}${e&&sub?`<small class="m">${ev(pd)} → ${ev(v)}</small>`:""}</div><div class="g1b"><i style="width:${(a/(tt?mm:M)*100).toFixed(1)}%;background:var(--b2)"></i><i style="width:${(b/(tt?mm:M)*100).toFixed(1)}%;background:${g>=0?"var(--up)":"var(--dn)"}"></i></div><div class="g1v ${cl(g)}">${e?es(g,0)+"<br>":""}${sg(gp,1)}%</div></div>`};
+  const lg=`<div class="lg" style="justify-content:flex-start;gap:14px"><div><span class="sw" style="background:var(--b2)"></span>Inleg${e?"":" (= 100)"}</div><div><span class="sw" style="background:var(--up)"></span>Waarde nu, winst</div><div><span class="sw" style="background:var(--dn)"></span>Waarde nu, verlies</div></div>`;
+  return gcSv()+lg+row("Totaal",tp,tv,true,false)+its.map(i=>row(cn(i.nm),i.p.paid,i.v,false,true)).join("")+gcFoot("Inleg = totaal betaald in € uit je Excel · waarde = koers × aantal in € · zonder dividend.")
+}
+
+/* 2 · Samenstelling (treemap) */
+function gcSq(items,x,y,w,h){
+  const out=[],tot=sum(items,i=>i.v);if(tot<=0||w<=0||h<=0)return out;
+  const sc=w*h/tot,a=items.map(i=>({i,a:i.v*sc}));
+  let row=[],rx=x,ry=y,rw=w,rh=h;
+  const worst=(r,sd)=>{const sa=sum(r,z=>z.a),mx=Math.max(...r.map(z=>z.a)),mn=Math.min(...r.map(z=>z.a));return Math.max(sd*sd*mx/(sa*sa),sa*sa/(sd*sd*mn))};
+  const lay=r=>{const sa=sum(r,z=>z.a);if(rw>=rh){const cw=sa/rh;let yy=ry;r.forEach(z=>{const hh=z.a/cw;out.push({i:z.i,x:rx,y:yy,w:cw,h:hh});yy+=hh});rx+=cw;rw-=cw}else{const ch=sa/rw;let xx=rx;r.forEach(z=>{const ww=z.a/ch;out.push({i:z.i,x:xx,y:ry,w:ww,h:ch});xx+=ww});ry+=ch;rh-=ch}};
+  a.forEach(z=>{const sd=Math.min(rw,rh);if(!row.length||worst(row.concat(z),sd)<=worst(row,sd))row.push(z);else{lay(row);row=[z]}});
+  if(row.length)lay(row);
+  return out;
+}
+function gc2H(){
+  const its=stockItems().filter(i=>i.v>0&&i.p.qty>0).sort((a,b)=>b.v-a.v);
+  if(!its.length)return gcNone("Nog geen koersen geladen.");
+  const tot=sum(its,i=>i.v),W=gcW(),H=Math.round(W*(LM()>=1?.56:1.1)),mode=U.g2==="v"?"v":"a";
+  const cell=(r,hdr)=>{const i=r.i,gp=i.gp,k=gp==null?0:Math.min(1,Math.abs(gp)/50),al=Math.round(30+k*60),bg=gp==null?"var(--bg2)":`color-mix(in srgb,${gp>=0?"#1b8a3a":"#c62828"} ${al}%,var(--bg))`,fg=gp==null?"var(--tx)":al>55?"#fff":"var(--tx)",big=r.w>=44&&r.h>=30,mid=r.w>=30&&r.h>=18;
+    return `<div class="g2c" title="${esc(i.nm)} · ${nm(i.v/tot*100,1)}% van de portefeuille${gp==null?"":" · "+sg(gp,1)}${gp==null?"":"% sinds aankoop"}" style="left:${(r.x/W*100).toFixed(2)}%;top:${(r.y/H*100).toFixed(2)}%;width:${(r.w/W*100).toFixed(2)}%;height:${(r.h/H*100).toFixed(2)}%;background:${bg};color:${fg}">${mid?`<b>${esc(gcSn(i.nm))}</b>`:""}${big?`<span>${nm(i.v/tot*100,1)}%${gp==null?"":" · "+sg(gp,0)+"%"}</span>`:""}</div>`};
+  let body="";
+  if(mode==="a")body=gcSq(its,0,0,W,H).map(r=>cell(r)).join("");
+  else{
+    const m={};its.forEach(i=>{const k=i.cur||"?";(m[k]=m[k]||[]).push(i)});
+    const gs=Object.keys(m).map(k=>({k,l:m[k],v:sum(m[k],i=>i.v)})).sort((a,b)=>b.v-a.v);
+    gcSq(gs.map(g=>({v:g.v,g})),0,0,W,H).forEach(r=>{const g=r.i.g,hh=Math.min(16,r.h/3);
+      body+=`<div class="g2g" style="left:${(r.x/W*100).toFixed(2)}%;top:${(r.y/H*100).toFixed(2)}%;width:${(r.w/W*100).toFixed(2)}%;height:${(r.h/H*100).toFixed(2)}%"><div class="g2gh">${esc(g.k)} · ${nm(g.v/tot*100,0)}%</div></div>`;
+      gcSq(g.l,r.x,r.y+hh,r.w,r.h-hh).forEach(q=>{body+=cell(q)})});
+  }
+  const lg=`<div class="g2l"><span>−50%</span><i></i><span>+50%</span><small class="m"> winst/verlies sinds aankoop · grijs = onbekend</small></div>`;
+  return seg("g2",[["a","Per aandeel"],["v","Per valuta"]],mode)+`<div class="g2" style="aspect-ratio:${W}/${H}">${body}</div>`+lg+gcFoot("Grootte = weging in je portefeuille. Kleur = winst of verlies sinds aankoop. Tik of wijs op een vak voor de details.")
+}
+
+/* 4 · Gewicht en rendement */
+function gc4H(){
+  const all=stockItems().filter(i=>i.v>0&&i.p.qty>0),tot=sum(all,i=>i.v),its=all.filter(i=>i.gp!=null);
+  if(its.length<2)return gcNone("Vul in je Excel het totaal betaald in € in om dit te zien.");
+  const W=gcW(),H=LM()>=1?300:260,fs=gcF(),pl=34,pr=10,pt=12,pb=40;
+  const P=its.map(i=>({i,x:i.v/tot*100,y:i.gp}));
+  const xm=Math.max(...P.map(q=>q.x))*1.12,ylo=Math.min(0,...P.map(q=>q.y)),yhi=Math.max(0,...P.map(q=>q.y)),pad=(yhi-ylo)*.1||5,y0=ylo-pad,y1=yhi+pad;
+  const xv=v=>pl+v/xm*(W-pl-pr),yv=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
+  const xt=gcTk(0,xm,5).map(v=>`<line x1="${xv(v).toFixed(1)}" x2="${xv(v).toFixed(1)}" y1="${pt}" y2="${H-pb}" stroke="var(--b)" stroke-width="1"/><text x="${xv(v).toFixed(1)}" y="${H-pb+13}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">${nm(v,0)}%</text>`).join("");
+  const yt=gcTk(y0,y1,5).map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yv(v).toFixed(1)}" y2="${yv(v).toFixed(1)}" stroke="${v===0?"var(--mut)":"var(--b)"}" stroke-width="1"${v===0?' stroke-dasharray="4 3"':""}/><text x="${pl-4}" y="${(yv(v)+3).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--mut)">${sg(v,0)}%</text>`).join("");
+  const tg=sum(its,i=>i.p.paid),tgv=sum(its,i=>i.v),avg=(tgv/tg-1)*100;
+  const av=`<line x1="${pl}" x2="${W-pr}" y1="${yv(avg).toFixed(1)}" y2="${yv(avg).toFixed(1)}" stroke="var(--p)" stroke-width="1.2" stroke-dasharray="2 3"/><text x="${pl+3}" y="${(yv(avg)-3).toFixed(1)}" text-anchor="start" font-size="${fs}" fill="var(--p)">gemiddeld ${sg(avg,1)}%</text>`;
+  const placed=[],lab=[];
+  P.slice().sort((a,b)=>b.x-a.x).forEach(q=>{const t=gcSn(q.i.nm),w=t.length*fs*.56,left=xv(q.x)>W*.72,lx=left?xv(q.x)-7-w:xv(q.x)+7,ly=yv(q.y)+3,bx={a:lx,b:lx+w,c:ly-fs,d:ly+2};
+    if(placed.some(o=>bx.a<o.b&&bx.b>o.a&&bx.c<o.d&&bx.d>o.c))return;placed.push(bx);lab.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${fs}" fill="var(--tx)">${esc(t)}</text>`)});
+  const dots=P.map(q=>`<circle cx="${xv(q.x).toFixed(1)}" cy="${yv(q.y).toFixed(1)}" r="${LM()>=1?5.5:4.5}" fill="${q.y>=0?"var(--up)":"var(--dn)"}" fill-opacity=".85" stroke="var(--bg)" stroke-width="1.2"><title>${esc(q.i.nm)} · ${nm(q.x,1)}% van de portefeuille · ${sg(q.y,1)}% sinds aankoop</title></circle>`).join("");
+  const att=P.filter(q=>q.x>=10&&q.y<0).sort((a,b)=>b.x-a.x).map(q=>`${esc(gcSn(q.i.nm))} (${nm(q.x,0)}% van je portefeuille, ${sg(q.y,0)}%)`);
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="max-width:760px" role="img" aria-label="Weging tegenover rendement per aandeel">${xt}${yt}${av}${dots}${lab.join("")}<text x="${(pl+W-pr)/2}" y="${H-3}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">Weging in je portefeuille</text></svg>`+
+   (att.length?`<div class="m" style="font-size:13px;margin:6px 2px"><b style="color:var(--dn)">Let op:</b> grote positie met verlies: ${att.join(", ")}.</div>`:"")+
+   gcFoot("Elk punt is een aandeel. Rechts = groter deel van je portefeuille, boven de streeplijn = winst sinds aankoop."+(all.length>its.length?` ${all.length-its.length} aandeel${all.length-its.length===1?"":"en"} zonder inleg niet getoond.`:""))
+}
+
+/* 9 · Correlatie */
+function gc9H(){
+  const its=gcSyms().sort((a,b)=>b.v-a.v).slice(0,14);
+  if(its.length<2)return gcNone("Je hebt minstens twee aandelen met koers nodig.");
+  const w=gcWait(its.map(i=>i.k));if(w)return w;
+  const L=its.filter(i=>Array.isArray(GD[i.k])&&GD[i.k].length>40),bad=its.filter(i=>!L.includes(i));
+  if(L.length<2)return gcNone("Te weinig koershistoriek beschikbaar om dit te berekenen.");
+  const R=L.map(i=>gcRet(GD[i.k])),N=L.length,M=[],pairs=[];
+  for(let a=0;a<N;a++){M[a]=[];for(let b=0;b<N;b++)M[a][b]=a===b?1:null}
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){const r=gcPear(R[a],R[b]);M[a][b]=M[b][a]=r;if(r!=null)pairs.push([a,b,r])}
+  const colr=(r,d)=>d||r==null?{bg:"var(--bg2)",fg:"var(--mut)"}:r>=0?{bg:`color-mix(in srgb,var(--p) ${Math.round(r*85)}%,var(--bg))`,fg:r>.55?"#fff":"var(--tx)"}:{bg:`color-mix(in srgb,#eb6834 ${Math.round(-r*85)}%,var(--bg))`,fg:-r>.55?"#fff":"var(--tx)"};
+  const num=N<=9||(LM()>=1&&N<=12);
+  let g=`<div class="g9" style="grid-template-columns:${LM()>=1?"110px":"74px"} repeat(${N},minmax(0,1fr))"><div></div>`+L.map(i=>`<div class="g9h"><span>${esc(gcSn(i.nm))}</span></div>`).join("");
+  L.forEach((i,a)=>{g+=`<div class="g9n">${esc(gcSn(i.nm))}</div>`;for(let b=0;b<N;b++){const r=M[a][b],c=colr(r,a===b);g+=`<div class="g9c" title="${esc(i.nm)} × ${esc(L[b].nm)}: ${r==null?"onbekend":nm(r,2)}" style="background:${c.bg};color:${c.fg}">${a===b||r==null||!num?"":(r<0?"−":"")+Math.round(Math.abs(r)*100)}</div>`}});
+  g+="</div>";
+  const avg=pairs.length?sum(pairs,q=>q[2])/pairs.length:null,srt=pairs.slice().sort((a,b)=>b[2]-a[2]);
+  const pl=q=>`<div class="g9l"><span>${esc(gcSn(L[q[0]].nm))} × ${esc(gcSn(L[q[1]].nm))}</span><b>${nm(q[2],2)}</b></div>`;
+  return `<div class="m" style="font-size:12.5px;margin:2px 2px 4px">Gemiddelde correlatie tussen je aandelen: <b style="color:var(--tx)">${avg==null?"–":nm(avg,2)}</b> <span class="m">(0 = onafhankelijk, 1 = bewegen identiek)</span></div>${g}`+
+   `<div class="g9b"><div><div class="sec" style="margin-top:8px"><span>Bewegen het meest samen</span></div>${srt.slice(0,3).map(pl).join("")}</div><div><div class="sec" style="margin-top:8px"><span>Spreiden het best</span></div>${srt.slice(-3).reverse().map(pl).join("")}</div></div>`+
+   gcFoot("Dagrendementen over het afgelopen jaar. Blauw = bewegen samen, oranje = tegengesteld. Beurzen in verschillende tijdzones sluiten op andere uren, waardoor Europese en Amerikaanse aandelen lager lijken te correleren dan ze echt doen."+(its.length<gcSyms().length?` Enkel je ${its.length} grootste posities.`:"")+(bad.length?` Zonder gegevens: ${bad.map(i=>esc(gcSn(i.nm))).join(", ")}.`:""))
+}
+
+/* 10 · Portefeuille tegenover VIX */
+function gc10H(){
+  const its=gcSyms();
+  if(!its.length)return gcNone("Nog geen koersen geladen.");
+  const fxs=[...new Set(its.filter(i=>i.cur&&i.cur!=="EUR").map(i=>"EUR"+i.cur+"=X"))],w=gcWait(its.map(i=>i.k).concat(fxs));if(w)return w;
+  if(VXD===undefined)return gcNone("VIX wordt opgehaald…");
+  if(VXD==="err")return gcNone("De VIX kon niet worden opgehaald. Controleer je koersen-doorgever en toegangssleutel bij Instellingen.");
+  const okFx=c=>c==="EUR"||!c||(Array.isArray(GD["EUR"+c+"=X"])&&GD["EUR"+c+"=X"].length>20);
+  const use=its.filter(i=>Array.isArray(GD[i.k])&&GD[i.k].length>20&&okFx(i.cur)),bad=its.filter(i=>!use.includes(i));
+  if(!use.length)return gcNone("Te weinig koershistoriek beschikbaar om dit te berekenen.");
+  const days=[92,183,366][U.g10==null?1:U.g10]||183,cut=new Date(Date.now()-days*864e5).toLocaleDateString("sv-SE");
+  let start=cut;use.forEach(i=>{if(GD[i.k][0][0]>start)start=GD[i.k][0][0];const f=GD["EUR"+i.cur+"=X"];if(Array.isArray(f)&&f[0][0]>start)start=f[0][0]});
+  const dts=VXD.bars.map(b=>b[0]).filter(d=>d>=start),vx=VXD.bars.filter(b=>b[0]>=start);
+  if(dts.length<15)return seg("g10",[[0,"3 m"],[1,"6 m"],[2,"1 j"]],U.g10==null?1:U.g10)+gcNone("Te weinig overlappende gegevens voor deze periode.");
+  const pv=dts.map(d=>sum(use,i=>{const c=idxAt(GD[i.k],d),f=i.cur==="EUR"||!i.cur?1:idxAt(GD["EUR"+i.cur+"=X"],d);return c!=null&&f?i.p.qty*c/f:0}));
+  const base=pv[0],P=pv.map(v=>v/base*100),V=vx.map(b=>b[1]);
+  const W=gcW(),H=LM()>=1?250:210,fs=gcF(),pl=34,pr=30,pt=10,pb=20;
+  const pmn=Math.min(...P),pmx=Math.max(...P),vmn=Math.min(...V),vmx=Math.max(...V),ppad=(pmx-pmn)*.1||1,vpad=(vmx-vmn)*.1||1;
+  const p0=pmn-ppad,p1=pmx+ppad,v0=Math.max(0,vmn-vpad),v1=vmx+vpad;
+  const xv=i=>pl+i/(dts.length-1)*(W-pl-pr),yp=v=>pt+(1-(v-p0)/(p1-p0))*(H-pt-pb),yx=v=>pt+(1-(v-v0)/(v1-v0))*(H-pt-pb);
+  const gl=gcTk(p0,p1,4).map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yp(v).toFixed(1)}" y2="${yp(v).toFixed(1)}" stroke="var(--b)" stroke-width="1"/><text x="${pl-4}" y="${(yp(v)+3).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--p)">${nm(v,0)}</text>`).join("");
+  const gr=gcTk(v0,v1,4).map(v=>`<text x="${W-pr+4}" y="${(yx(v)+3).toFixed(1)}" font-size="${fs}" fill="#eb6834">${nm(v,0)}</text>`).join("");
+  const ln=(a,f,c)=>`<polyline points="${a.map((v,i)=>xv(i).toFixed(1)+","+f(v).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const rp=gcRet(dts.map((d,i)=>[d,P[i]])),rv=gcRet(vx),cor=gcPear(rp,rv);
+  const hi=Object.keys(rv).filter(d=>rv[d]>=.1&&d in rp),hr=hi.length>=3?sum(hi,d=>rp[d])/hi.length*100:null;
+  const chg=P[P.length-1]-100,fmt=d=>+d.slice(8,10)+" "+gcMo[+d.slice(5,7)-1]+" "+d.slice(2,4);
+  return seg("g10",[[0,"3 m"],[1,"6 m"],[2,"1 j"]],U.g10==null?1:U.g10)+
+   `<div class="lg" style="justify-content:flex-start;gap:14px"><div><span class="sw" style="background:var(--p)"></span>Portefeuille (start = 100, linkeras)</div><div><span class="sw" style="background:#eb6834"></span>VIX (rechteras)</div></div>`+
+   `<svg width="100%" viewBox="0 0 ${W} ${H}" style="max-width:760px" role="img" aria-label="Portefeuille tegenover VIX">${gl}${gr}${gcMonTicks(dts,xv,H,pb,pt,W,fs)}${ln(V,yx,"#eb6834")}${ln(P,yp,"var(--p)")}</svg>`+
+   `<div class="ixr" style="grid-template-columns:minmax(0,1fr) auto"><div>Portefeuille sinds ${fmt(dts[0])}</div><div class="${cl(chg)}">${sg(chg,1)}%</div></div>`+
+   `<div class="ixr" style="grid-template-columns:minmax(0,1fr) auto"><div>VIX in deze periode</div><div>${nm(vmn,1)} – ${nm(vmx,1)}</div></div>`+
+   `<div class="ixr" style="grid-template-columns:minmax(0,1fr) auto"><div>Correlatie dagrendement met VIX-verandering</div><div>${cor==null?"–":nm(cor,2)}</div></div>`+
+   (hr!=null?`<div class="ixr" style="grid-template-columns:minmax(0,1fr) auto"><div>Gemiddeld op de ${hi.length} dagen dat de VIX 10% of meer steeg</div><div class="${cl(hr)}">${sg(hr,2)}%</div></div>`:"")+
+   gcFoot("Herberekend met je huidige aantallen en de koershistoriek van het afgelopen jaar (in euro, met historische wisselkoersen). Dit is niet je echte historische waarde: aankopen, verkopen en dividend zijn niet meegerekend."+(bad.length?` Zonder gegevens: ${bad.map(i=>esc(gcSn(i.nm))).join(", ")}.`:""))
+}
+
+/* 11 · Marktschok */
+function gc11H(){
+  const its=gcSyms(),all=stockItems().filter(i=>i.v>0&&i.p.qty>0);
+  if(!its.length)return gcNone("Nog geen koersen geladen.");
+  const w=gcWait(its.map(i=>i.k).concat(["^GSPC"]));if(w)return w;
+  const mk=GD["^GSPC"];if(!Array.isArray(mk)||mk.length<40)return gcNone("De S&P 500 kon niet worden opgehaald, daardoor kan de bèta niet worden berekend.");
+  const MW=gcWk(mk),bm={};
+  its.forEach(i=>{if(Array.isArray(GD[i.k])){const b=gcBeta(gcWk(GD[i.k]),MW);if(b!=null)bm[i.k]=b}});
+  const bo=i=>i.k==="CASH"?0:bm[i.k],inc=all.filter(i=>bo(i)!=null),exc=all.filter(i=>bo(i)==null);
+  if(!inc.length)return gcNone("Te weinig koershistoriek beschikbaar om de bèta te berekenen.");
+  const T=sum(inc,i=>i.v),e=S.showVal,eff=s=>sum(inc,i=>Math.max(-i.v,i.v*bo(i)*s/100)),pb=sum(inc,i=>i.v*bo(i))/T;
+  const W=gcW(),H=LM()>=1?230:200,fs=gcF(),pl=36,pr=20,pt=12,pb2=38,xs=[];for(let s=-40;s<=40;s+=2)xs.push(s);
+  const ys=xs.map(s=>eff(s)/T*100),y0=Math.min(...ys)*1.08,y1=Math.max(...ys)*1.08;
+  const xv=s=>pl+(s+40)/80*(W-pl-pr),yv=v=>pt+(1-(v-y0)/(y1-y0||1))*(H-pt-pb2);
+  const gx=[-40,-20,0,20,40].map(s=>`<line x1="${xv(s).toFixed(1)}" x2="${xv(s).toFixed(1)}" y1="${pt}" y2="${H-pb2}" stroke="var(--b)"/><text x="${xv(s).toFixed(1)}" y="${H-pb2+13}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">${sg(s,0)}%</text>`).join("");
+  const gy=gcTk(y0,y1,4).map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yv(v).toFixed(1)}" y2="${yv(v).toFixed(1)}" stroke="${v===0?"var(--mut)":"var(--b)"}"${v===0?' stroke-dasharray="4 3"':""}/><text x="${pl-4}" y="${(yv(v)+3).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--mut)">${sg(v,0)}%</text>`).join("");
+  const mkp=[-30,-20,-10,10,20].map(s=>{const y=eff(s)/T*100;return `<circle cx="${xv(s).toFixed(1)}" cy="${yv(y).toFixed(1)}" r="3.5" fill="${y>=0?"var(--up)":"var(--dn)"}"/>`}).join("");
+  const rows=[-30,-20,-10,10,20].map(s=>{const d=eff(s);return `<div class="ixr" style="grid-template-columns:minmax(0,1fr) 90px 70px"><div>Markt ${sg(s,0)}%</div><div class="${cl(d)}">${e?es(d,0):""}</div><div class="${cl(d)}">${sg(d/T*100,1)}%</div></div>`}).join("");
+  const bl=inc.slice().sort((a,b)=>b.v-a.v).map(i=>{const b=bo(i),d=Math.max(-i.v,i.v*b*-.2);return `<div class="ixr" style="grid-template-columns:minmax(0,1fr) 46px 52px 78px"><div>${cn(i.nm)}</div><div>${i.k==="CASH"?"0":nm(b,2)}</div><div class="m">${nm(i.v/T*100,0)}%</div><div class="${cl(d)}">${e?es(d,0):sg(d/T*100,1)+"%"}</div></div>`}).join("");
+  return gcSv()+`<div class="m" style="font-size:12.5px;margin:2px 2px 4px">Portefeuille-bèta: <b style="color:var(--tx)">${nm(pb,2)}</b> <span class="m">(1,00 = beweegt mee met de S&amp;P 500)</span></div>`+
+   `<svg width="100%" viewBox="0 0 ${W} ${H}" style="max-width:760px" role="img" aria-label="Verwachte verandering van de portefeuille bij een marktschok">${gx}${gy}<polyline points="${xs.map((s,i)=>xv(s).toFixed(1)+","+yv(ys[i]).toFixed(1)).join(" ")}" fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"/>${mkp}<text x="${(pl+W-pr)/2}" y="${H-3}" text-anchor="middle" font-size="${fs}" fill="var(--mut)">Verandering van de S&amp;P 500</text></svg>`+
+   `<div class="sec" style="margin-top:8px"><span>Verwachte verandering van je portefeuille</span></div>${rows}`+
+   `<div class="sec" style="margin-top:10px"><span>Bèta per positie, bij markt −20%</span></div><div class="ixr" style="grid-template-columns:minmax(0,1fr) 46px 52px 78px;font-size:11px;color:var(--mut)"><div>Aandeel</div><div>Bèta</div><div>Weging</div><div>Effect</div></div>${bl}`+
+   gcFoot("Schatting, geen voorspelling: bèta berekend op wekelijkse rendementen van het afgelopen jaar tegenover de S&P 500, verondersteld lineair. Wisselkoerseffecten, opties en dividend zijn niet meegerekend. Cash telt mee met bèta 0."+(exc.length?` Niet meegerekend (te weinig gegevens): ${exc.map(i=>esc(gcSn(i.nm))).join(", ")}.`:"")+(exc.length?` Gebaseerd op ${nm(T/sum(all,i=>i.v)*100,0)}% van je aandelenwaarde.`:""))
+}
+
+function portGrafH(){
+  const c=GCS.some(x=>x[0]===U.gc)?U.gc:"ver";
+  const nav='<div class="gcn">'+GCS.map(x=>`<button data-a="gc" data-v="${x[0]}" class="${x[0]===c?"on":""}">${x[1]}</button>`).join("")+"</div>";
+  if(c==="ver")return nav+portVerH();
+  if(c==="wv")return nav+`<div class="sec" style="margin-top:6px;"><span>Waardeverloop</span>${seg("wp",[[0,"1 m"],[1,"3 m"],[2,"Alles"]],U.wp)}</div>${lineH()}`+
+    `<div class="sec"><span>Portefeuille tegenover indices</span>${seg("ip",[[0,"1 m"],[1,"3 m"]],U.ip)}</div>${idxH()}`;
+  return nav+({c1:gc1H,c2:gc2H,c4:gc4H,c9:gc9H,c10:gc10H,c11:gc11H}[c])();
+}
+
 /* ---------- Target ---------- */
 const short=v=>v.replace(/,\d\d$/,"");
 function vcls(label,v){return /voor\s*\/\s*achter/i.test(label)?(parseNum(v)<0?"dn":"up"):""}
@@ -2068,7 +2280,10 @@ root.addEventListener("click",e=>{
   if(a==="del"){U.code.pop();render();return}
   if(a==="cancel"){U.scr="settings";U.step=0;U.tmp="";U.code=[];U.msg="";render();return}
   if(a==="tab"){U.tab=+v;if(U.tab!==0&&U.view===2)U.view=0}
-  else if(a==="view"){U.view=+v;if(U.tab===0&&U.view===1){loadHist();loadIdx()}if(U.tab===0&&U.view===2)loadVix()}
+  else if(a==="view"){U.view=+v;loadGV();if(U.tab===0&&U.view===2)loadVix()}
+  else if(a==="gc"){U.gc=v;loadGV()}
+  else if(a==="g2")U.g2=v;
+  else if(a==="g10")U.g10=+v;
   else if(a==="sc")U.sc=+v;
   else if(a==="grp")S.collapsed[v]=!S.collapsed[v];
   else if(a==="dm")U.dm=v;
@@ -2132,7 +2347,7 @@ root.addEventListener("click",e=>{
   else if(a==="sn"){S.nurl=$("nurl").value.trim();S.nkey=$("nkey").value.trim();save();NW=null;NWt=0;NWerr="";U.ncMsg=S.nurl?"Opgeslagen.":"Nieuws staat uit.";render();loadNews(true);return}
   else if(a==="cfg")U.scr="settings";
   else if(a==="back"){U.scr="app";render();refresh();return}
-  else if(a==="sp"){S.proxy=$("proxy").value.trim();S.pkey=$("pkey").value.trim();save();UQ={};VXD=undefined;Q={};FXQ={};HIST={};IXD={};U.cfgMsg="Opgeslagen.";render();return}
+  else if(a==="sp"){S.proxy=$("proxy").value.trim();S.pkey=$("pkey").value.trim();save();UQ={};VXD=undefined;Q={};FXQ={};HIST={};IXD={};GD={};U.cfgMsg="Opgeslagen.";render();return}
   else if(a==="pf"){loadExcel(true).then(ok=>{if(ok)refresh()});return}
   else if(a==="pts"){pSheets("aandelen",false);return}
   else if(a==="ptt"){pSheets("targets",false);return}
